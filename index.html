@@ -189,7 +189,7 @@
     .proctor-table { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
     .proctor-table th { font-size: 11px; color: var(--gray-700); font-weight: 800; padding: 4px 0; }
     .proctor-table th small { display: block; font-size: 9.5px; color: var(--gray-500); font-weight: 600; }
-    .proctor-table th.p-col, .proctor-table td.p-col { width: 26px; background: var(--gray-100); border-radius: 6px; font-size: 12px; font-weight: 800; color: var(--gray-700); text-align: center; }
+    .proctor-table th.p-col, .proctor-table td.p-col { width: 26px; min-width: 26px; background: var(--gray-100); border-radius: 6px; font-size: 12px; font-weight: 800; color: var(--gray-700); text-align: center; }
     .proctor-table td.name {
         background: var(--gray-50);
         border: 1px solid var(--gray-200);
@@ -2197,6 +2197,7 @@
         #substituteListArea { columns: 2; column-gap: 16px; }
         #substituteListArea > * { break-inside: avoid; }
     }
+    .proctor-table tr.proctor-prog-row td{background:transparent;border:none;text-align:left;font-size:11.5px;font-weight:700;color:var(--gray-600);padding:6px 2px 1px;cursor:default;}
 </style>
 </head>
 <body>
@@ -11438,22 +11439,28 @@ window.LIBRARY_SCHEDULE_DATA = {
 <script>
 // 3학년 학급별 임장교사 (이동수업 없는 주간). periods[교시] = [3-1 신, 3-2 망, 3-3 애, 3-4 은, 3-5 혜, 3-6 화, 3-7 영]
 window.SENIOR_PROCTOR_DATA = {
-  "weekStart": "2026-11-16",
-  "weekEnd": "2026-11-17",
-  "title": "고3 임장 (11/16 ~ 11/17) · 수능 전 마지막",
+  "weekStart": "2026-11-30",
+  "weekEnd": "2026-11-30",
+  "title": "고3 임장 (11/30) · 이동수업 없는 시간표",
   "classes": [
     { "id": "3-1", "name": "신" }, { "id": "3-2", "name": "망" }, { "id": "3-3", "name": "애" },
     { "id": "3-4", "name": "은" }, { "id": "3-5", "name": "혜" }, { "id": "3-6", "name": "화" },
     { "id": "3-7", "name": "영" }
   ],
   "notes": [
-    "자는 학생들은 살짝 깨워 주세요.",
+    "교과 담당교사 임장, 출결 철저히 부탁드립니다.",
     "출석부에 꼭 서명해 주세요.",
-    "딴짓(폰·패드로 SNS·영상 시청 등) 하는 학생은 주의를 주세요.",
-    "수능 전까지 고3과 함께해 주신 모든 선생님들께 감사드립니다."
+    "딴짓(폰·패드로 SNS·영상 시청 등) 하는 학생은 주의를 주세요."
   ],
   "days": {
-    "월": { "date": "2026-11-16", "periods": {
+    "월": { "date": "2026-11-30",
+      "programs": {
+        "1": "고3 일정 안내 · 국가장학금 안내",
+        "2": "종로구 협업", "3": "종로구 협업",
+        "4": "[진로] 육군 설명회 (강당)",
+        "5": "노동인권교육 (아르바이트 등)", "6": "노동인권교육 (아르바이트 등)", "7": "노동인권교육 (아르바이트 등)"
+      },
+      "periods": {
       "1": ["정태진", "옥수경", "황상희", "우서영", "박경화", "임성우", "황주윤"],
       "2": ["김영주", "최연오", "김지혜", "배민욱", "조성용", "윤의국", "이수진"],
       "3": ["김영주", "최연오", "김지혜", "배민욱", "조성용", "윤의국", "이수진"],
@@ -11461,14 +11468,6 @@ window.SENIOR_PROCTOR_DATA = {
       "5": ["김영주", "최연오", "김지혜", "배민욱", "조성용", "윤의국", "우승훈"],
       "6": ["정주연", "옥수경", "김수경", "정다영", "정은혜", "임성우", "임진삼"],
       "7": ["정주연", "옥수경", "김수경", "정다영", "정은혜", "임성우", "임진삼"]
-    } },
-    "화": { "date": "2026-11-17", "periods": {
-      "1": ["정태진", "황주윤", "백수정", "우서영", "정은혜", "임진삼", "황상희"],
-      "2": ["정태진", "강주혁", "김수경", "우서영", "정은혜", "임성우", "황상희"],
-      "3": ["정태진", "강주혁", "김수경", "우서영", "정은혜", "임성우", "황상희"],
-      "4": ["서진숙", "김보라", "양진택", "백수정", "이미나", "신미경", "원종범"],
-      "5": ["김영주", "최연오", "김선우", "배민욱", "선민수", "윤의국", "신욱항"],
-      "6": ["김영주", "최연오", "김지혜", "배민욱", "선민수", "윤의국", "신욱항"]
     } }
   }
 };
@@ -11737,7 +11736,7 @@ window.SENIOR_PROCTOR_DATA = {
                 if (day) {
                     for (const p of Object.keys(day.periods)) {
                         const i = day.periods[p].indexOf(me);
-                        if (i >= 0) slots.push(`<span class="proctor-slot">${p}교시 ${data.classes[i].name}</span>`);
+                        if (i >= 0) slots.push(`<span class="proctor-slot">${p}교시 ${data.classes[i].name}${day.programs?.[p] ? ` · ${day.programs[p]}` : ''}</span>`);
                     }
                 }
                 total += slots.length;
@@ -11759,7 +11758,11 @@ window.SENIOR_PROCTOR_DATA = {
         const nowP = (proctorDay === todayDay && typeof getAutoPeriod === 'function') ? String(getAutoPeriod()) : '';
         let t = '<tr><th class="p-col"></th>' + data.classes.map(c => `<th>${c.name}<small>${c.id}</small></th>`).join('') + '</tr>';
         const periods = data.days[proctorDay].periods;
+        let lastProg = null;
         for (const p of Object.keys(periods)) {
+            const prog = data.days[proctorDay].programs?.[p];
+            if (prog && prog !== lastProg) t += `<tr class="proctor-prog-row"><td colspan="${data.classes.length + 1}">📌 ${p}교시~ ${prog}</td></tr>`;
+            lastProg = prog;
             t += `<tr class="${p === nowP ? 'now' : ''}"><td class="p-col">${p}</td>`;
             t += periods[p].map(n => n === 'CP'
                 ? '<td class="name cp">CP</td>'
