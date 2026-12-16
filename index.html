@@ -13612,9 +13612,8 @@ window.SENIOR_PROCTOR_DATA = {
     document.addEventListener('DOMContentLoaded', ccfUpdateBar);
 
     // ===== 💻 신나는 AI 교실 노트북 대여 현황 =====
-    // 관리 시트의 '앱표시' 탭(학생 이름을 가린 대여 중 목록)을 '웹에 게시'한 CSV 주소.
-    // 비어 있으면 안내만 보여 준다. 관리 시트 자체는 비공개로 둔다.
-    const NB_CSV_URL = '';
+    // 관리 시트의 '앱표시' 탭(학생 이름을 가린 대여 중 목록, gid=4)을 CSV로 읽는다.
+    const NB_CSV_URL = 'https://docs.google.com/spreadsheets/d/1N4pPA5mxCA1GorYOPudZj-50ajZpyvWQw9pc5CAy9s8/export?format=csv&gid=4';
     let nbLoadedAt = 0;
 
     async function fetchNotebookData(manual) {
