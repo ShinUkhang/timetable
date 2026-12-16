@@ -1873,7 +1873,32 @@
     .acwd-sec { font-size: 11px; font-weight: 900; margin: 6px 0 2px; color: #047857; }
     .acwd-sec.stu { color: #2563eb; } .acwd-sec.tch { color: #9333ea; }
     .acwd-col .wk-list, .acwd-col ul { font-size: 11.5px; padding-left: 0; }
-    .acwd-memo { flex: 1; min-height: 40px; margin-top: 6px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, #e5e7eb 21px, #e5e7eb 22px); }
+    .acp { display: flex; gap: 2px; margin: 2px 0 5px; }
+    .acp span { flex: 0 0 auto; width: 18px; height: 18px; line-height: 16px; text-align: center; font-size: 11px; font-weight: 600; color: #cbd5e1; border: 1px solid #e5e7eb; border-radius: 4px; background: white; }
+    .acp span.on { background: #059669; border-color: #047857; color: white; font-weight: 900; }
+    .acp span.sub { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; font-weight: 900; }
+    .acp span.gone { text-decoration: line-through; color: #cbd5e1; }
+    .acc-sub { font-size: 10.5px; font-weight: 800; background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 4px; padding: 0 3px; margin: 1px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ac-ev.subx { background: #fee2e2; color: #b91c1c; font-weight: 800; border: 1px solid #fca5a5; }
+    .acc-wd .acp.hd { justify-content: center; margin: 3px 0 1px; gap: 1px; }
+    .acc-wd .acp.hd span { width: 13px; height: 14px; line-height: 12px; font-size: 9px; }
+    @media (max-width: 700px) { .acc-wd .acp.hd span { width: 5px; height: 9px; font-size: 0; border-radius: 1.5px; } .acc-wd .acp.hd span.on { background: #059669; } }
+    .acp.sm { gap: 1px; margin: 1px 0 2px; }
+    .acp.sm span { width: auto; flex: 1 1 0; max-width: 13px; height: 12px; line-height: 11px; font-size: 8.5px; border-radius: 2px; }
+    .acp.col { margin-top: 4px; }
+    .acp.col span { width: 14px; height: 14px; line-height: 12px; font-size: 9px; }
+    .ac-memo { display: block; width: 100%; min-height: 44px; border: none; outline: none; resize: none; overflow: hidden; padding: 0 2px; margin: 2px 0 0;
+        font: inherit; font-size: 12.5px; line-height: 22px; color: #1d4ed8; flex-basis: 100%;
+        background: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, #e5e7eb 21px, #e5e7eb 22px); background-attachment: local; }
+    .ac-memo:focus { background-color: #fffbeb; }
+    .ac-memo::placeholder { color: #cbd5e1; }
+    .acwd-memo { flex: 0 0 auto; min-height: 66px; margin-top: 4px; }
+    .acc-ev.memo { background: transparent; color: #1d4ed8; border-left: 2px solid #93c5fd; }
+    .ac-ev.memo { background: #eff6ff; color: #1d4ed8; }
+    .ac-auth { margin-top: 8px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.92); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .ac-auth button { border: none; border-radius: 999px; background: white; color: #065f46; font-weight: 800; font-size: 12px; padding: 5px 11px; cursor: pointer; }
+    .ac-auth .ac-google { font-size: 13px; }
+    .ac-auth-msg { font-weight: 600; opacity: .85; }
     .acw-sec { font-size: 11px; font-weight: 800; color: #047857; margin: 4px 0 3px; }
     .acc-hint { text-align: center; font-size: 12px; color: var(--gray-500); padding: 12px 0; }
     @media (min-width: 900px) { .acc-cell { min-height: 110px; } .acc-ev { font-size: 11.5px; } }
@@ -2744,6 +2769,7 @@
             <div class="ac-years" id="acYears"></div>
             <div class="room-hero-sub" id="acHeroSub"></div>
             <div class="ac-sum" id="acSummary"></div>
+            <div class="ac-auth-slot"></div>
             <div class="room-hero-actions"><button class="room-btn primary" style="color:#047857;" onclick="openAcPrint()">🖨️ 월별 다이어리 출력 (A4)</button></div>
         </div>
         <div class="ac-search">
@@ -13845,10 +13871,11 @@ window.ACADEMIC_CALENDARS = {
             const list = (arr, cls, title) => arr.length ? `<div class="acwd-sec ${cls}">${title}</div>${wkList(arr, rep, me)}` : '';
             const col = `<div class="acwd-col${iso === todayIso ? ' today' : ''}${info.hol || tag === '수업 없음' ? ' off' : ''}${weekend ? ' we' : ''}">
                 <div class="acwd-head"><span class="acwd-dow${wd === 6 ? ' sat' : wd === 0 || info.hol ? ' sun' : ''}">${WEEKDAY_NAMES[wd]}</span><span class="acwd-date">${md(dt)}</span>${iso === todayIso ? '<span class="wk-today-tag">오늘</span>' : ''}</div>
+                ${acPeriodStrip(iso)}
                 ${tag ? `<div class="acwd-tag">${tag}</div>` : ''}
                 <div class="acwd-evs">${pills.join('') || ''}</div>
+                ${acMemoBox(iso, 'acwd-memo')}
                 ${hasPlan ? list(pd.student, 'stu', '🎒 학생') + list(pd.teacher, 'tch', '👩‍🏫 교사') : ''}
-                <div class="acwd-memo"></div>
             </div>`;
             if (weekend) weekendHtml += col; else body += col;
         });
@@ -13936,6 +13963,7 @@ window.ACADEMIC_CALENDARS = {
     function renderAcademicTab() {
         if (!window.ACADEMIC_CALENDARS) return;
         if (acYear === null) acSetYear(acDefaultYear(), true);
+        acFbInit(); acRenderAuth();
         const A = window.ACADEMIC_CALENDAR_DATA;
         document.getElementById('acHeroTitle').textContent = `📆 ${A.title}`;
         document.getElementById('acYears').innerHTML = Object.keys(window.ACADEMIC_CALENDARS).sort().map(y =>
@@ -13975,6 +14003,7 @@ window.ACADEMIC_CALENDARS = {
         const hl = t => { let h = esc(t); if (q) q.split(/\s+/).filter(Boolean).forEach(w => { h = h.split(esc(w)).join(`<mark>${esc(w)}</mark>`); }); return h; };
         const byDate = {};
         D.events.forEach(e => { if (!searching || match(e)) (byDate[e.d] = byDate[e.d] || []).push(e); });
+        if (q) Object.keys(acMemos).forEach(iso => { if (q.split(/\s+/).every(w => acMemo(iso).includes(w)) && !byDate[iso] && D.days[iso]) byDate[iso] = []; });
         const dayRow = iso => {
             const dt = ccfDateFromIso(iso), wd = dt.getDay(), info = D.days[iso] || {};
             const evs = byDate[iso] || [];
@@ -13993,7 +14022,7 @@ window.ACADEMIC_CALENDARS = {
                 tag += `${tag ? ' · ' : ''}누계 자율 ${f(y.자율)}h · 동아리 ${f(y.동아리)}h`;
             }
             return `<div class="ac-day ${cls}"><div class="ac-date">${dt.getMonth() + 1}/${dt.getDate()}<small>${WEEKDAY_NAMES[wd]}요일</small></div>
-                <div class="ac-evs">${pills.join('') || ''}${tag ? `<span class="ac-tag">${tag}</span>` : ''}</div></div>`;
+                <div class="ac-evs">${acSubBadge(iso, 'ac-ev subx')}${pills.join('') || ''}${tag ? `<span class="ac-tag">${tag}</span>` : ''}${searching ? acMemoLines(iso).map(t => `<span class="ac-ev memo">✏️ ${hl(t)}</span>`).join('') : acMemoBox(iso)}</div></div>`;
         };
 
         let html = '';
@@ -14037,7 +14066,9 @@ window.ACADEMIC_CALENDARS = {
                     const cls = ['acc-cell', other ? 'other' : '', wd === 0 ? 'sun' : wd === 6 ? 'sat' : '', info.hol ? 'hol' : '', off ? 'off' : '', iso === todayIso ? 'today' : '', iso === acSel ? 'sel' : ''].join(' ');
                     g += `<div class="${cls}" onclick="acSel='${iso}'; acWeek=null; ${other ? `acMonth='${iso.slice(0, 7)}'; ` : ''}renderAcademicTab();">
                         <div class="acc-d">${dt.getDate()}</div>
-                        ${other ? '' : items.slice(0, 3).map(x => `<div class="acc-ev ${x.c}">${esc(x.t)}</div>`).join('') + (items.length > 3 ? `<div class="acc-more">+${items.length - 3}</div>` : '')}
+                        ${other ? '' : acSubBadge(iso)}
+                        ${other ? '' : items.slice(0, 3).map(x => `<div class="acc-ev ${x.c}">${esc(x.t)}</div>`).join('') + (items.length > 3 ? `<div class="acc-more">+${items.length - 3}</div>` : '')
+                            + acMemoLines(iso).slice(0, 2).map(t => `<div class="acc-ev memo">${esc(t)}</div>`).join('') + (acMemoLines(iso).length > 2 ? `<div class="acc-more">✏️+${acMemoLines(iso).length - 2}</div>` : '')}
                     </div>`;
                 }
                 g += '</div>';
@@ -14052,8 +14083,188 @@ window.ACADEMIC_CALENDARS = {
             }
         }
         document.getElementById('acBody').innerHTML = html;
+        acMemoFitAll(document.getElementById('acBody'));
         if (!searching) setTimeout(() => document.querySelector('#acMonths .ac-month.active')?.scrollIntoView({ inline: 'center', block: 'nearest' }), 0);
     }
+
+    // ===== 🚇 날짜 아래 '내 수업 교시' 칸 (1~7교시 중 수업 있는 교시만 초록) =====
+    function acMyPeriods(iso) {
+        const me = wkMyName();
+        if (!me || typeof schedule === 'undefined' || !schedule[me]) return null;
+        if (acYear === null) acSetYear(acDefaultYear(), true);
+        if (acYear !== acDefaultYear()) return null;           // 지금 시간표는 이번 학년도에만 적용
+        const D = window.ACADEMIC_CALENDAR_DATA.data, info = D.days[iso];
+        if (!info || info.hol || (info.h || []).every(x => x === 0)) return null;
+        const todayIso = toIsoDate(new Date());
+        const curSem = (D.days[todayIso] || {}).s || (todayIso < AC_SEM2_START ? 1 : 2);
+        if (info.s !== curSem) return null;                    // 다른 학기는 시간표가 달라 표시 안 함
+        const day = getEffectiveDayStr(ccfDateFromIso(iso));
+        if (!day) return null;
+        const out = [];
+        for (let p = 1; p <= 7; p++) {
+            const text = schedule[me]?.[p]?.[day] || '';
+            out.push({ p, on: !isFree(text), text: text.replace(/\n/g, ' ') });
+        }
+        const ch = acMyChanges(iso);
+        ch.out.forEach(p => { if (out[p - 1]) { out[p - 1].on = false; out[p - 1].gone = true; } });
+        ch.add.forEach(a => { if (out[a.p - 1]) { out[a.p - 1].sub = true; out[a.p - 1].text = a.text; } });
+        return out;
+    }
+    // 그날 나의 결·보강 변동: add = 보강·교환으로 들어가는 교시, out = 내 수업이 빠지는 교시
+    function acSubIso(md, iso) {
+        const m = String(md || '').match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+        if (!m) return '';
+        const y0 = +iso.slice(0, 4), mo = +m[1];
+        // 같은 학년도 안에서 날짜 맞추기 (iso와 가까운 해)
+        const cands = [y0 - 1, y0, y0 + 1].map(y => `${y}-${String(mo).padStart(2, '0')}-${String(+m[2]).padStart(2, '0')}`);
+        return cands.find(c => c === iso) || '';
+    }
+    function acMyChanges(iso) {
+        const me = wkMyName(), list = window.SUBSTITUTE_DATA?.list || [];
+        const add = [], out = [];
+        if (!me) return { add, out };
+        list.forEach(s => {
+            if (s.type === 'substitute') {
+                if (s.subTeacher === me && acSubIso(s.origDate, iso)) add.push({ p: +s.origPeriod, text: `보강 ${s.subjectClass || ''}`.trim() });
+                if (s.origTeacher === me && acSubIso(s.origDate, iso)) out.push(+s.origPeriod);
+            } else if (s.type === 'swap' && s.origTeacher === me) {
+                if (acSubIso(s.origDate, iso)) out.push(+s.origPeriod);
+                if (acSubIso(s.newDate, iso)) add.push({ p: +s.newPeriod, text: `교환 ${s.subjectClass || ''}`.trim() });
+            }
+        });
+        return { add, out };
+    }
+    function acSubBadge(iso, cls = 'acc-sub') {
+        const { add } = acMyChanges(iso);
+        return add.map(a => `<div class="${cls}">${a.p}교시 ${acMemoEsc(a.text)}</div>`).join('');
+    }
+
+    // 요일 머리글 아래: 그 요일 내 시간표 (월~금)
+    function acWeekdayStrip(dayStr, cls = '') {
+        const me = wkMyName();
+        if (!me || typeof schedule === 'undefined' || !schedule[me] || !/[월화수목금]/.test(dayStr)) return '';
+        if (acYear !== acDefaultYear()) return '';
+        const ps = [1, 2, 3, 4, 5, 6, 7].map(p => { const t = schedule[me]?.[p]?.[dayStr] || ''; return { p, on: !isFree(t), text: t.replace(/\n/g, ' ') }; });
+        return `<div class="acp ${cls}" title="${dayStr}요일 내 수업: ${ps.filter(x => x.on).map(x => x.p + '교시 ' + x.text).join(', ') || '없음'}">${ps.map(x => `<span class="${x.on ? 'on' : ''}">${x.p}</span>`).join('')}</div>`;
+    }
+    function acPeriodStrip(iso, cls = '') {
+        const ps = acMyPeriods(iso);
+        if (!ps) return '';
+        return `<div class="acp ${cls}" title="내 수업: ${ps.filter(x => x.on).map(x => x.p + '교시 ' + x.text).join(', ') || '없음'}">${ps.map(x => `<span class="${x.sub ? 'sub' : x.on ? 'on' : x.gone ? 'gone' : ''}" title="${acMemoEsc(x.text)}">${x.p}</span>`).join('')}</div>`;
+    }
+
+    // ===== 📝 날짜별 개인 메모 (로그인 전: 이 기기 / 구글 로그인 후: Firebase에 본인만 보이게 저장) =====
+    const FIREBASE_CONFIG = null; // Firebase 프로젝트 연결 후 { apiKey, authDomain, projectId, appId } 입력
+    let acMemos = (() => { try { return JSON.parse(localStorage.getItem('acMemos') || '{}'); } catch (e) { return {}; } })();
+    let acUser = null, acDb = null, acUnsub = null, acFbState = 'off', acMemoTimers = {}, acMemoMsg = '', acRenderPending = false;
+    const acMemoEsc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function acMemo(iso) { return acMemos[iso] || ''; }
+    function acMemoLines(iso) { return acMemo(iso).split('\n').map(x => x.trim()).filter(Boolean); }
+    // 행사 아래에 바로 쓰는 줄 (엔터로 다음 줄)
+    function acMemoBox(iso, extraCls = '') {
+        return `<textarea class="ac-memo ${extraCls}" data-iso="${iso}" spellcheck="false" placeholder="여기에 바로 입력…" oninput="acMemoInput(this)" onblur="acMemoBlur(this)" onclick="event.stopPropagation()">${acMemoEsc(acMemo(iso))}</textarea>`;
+    }
+    function acMemoFit(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 22) + 'px'; }
+    function acMemoFitAll(root = document) { root.querySelectorAll('.ac-memo').forEach(acMemoFit); }
+    function acMemoInput(el) {
+        acMemoFit(el);
+        const iso = el.dataset.iso;
+        // 같은 날짜의 다른 칸(달력 상세·위클리·주간일정)도 맞춰 줌
+        document.querySelectorAll(`.ac-memo[data-iso="${iso}"]`).forEach(o => { if (o !== el) { o.value = el.value; acMemoFit(o); } });
+        clearTimeout(acMemoTimers[iso]);
+        acMemoTimers[iso] = setTimeout(() => acMemoSave(iso, el.value), 700);
+    }
+    function acMemoBlur(el) {
+        clearTimeout(acMemoTimers[el.dataset.iso]);
+        acMemoSave(el.dataset.iso, el.value);
+        setTimeout(() => { if (!document.activeElement?.classList?.contains('ac-memo')) acRefreshViews(); }, 250);
+    }
+    function acMemoSave(iso, raw) {
+        const text = String(raw || '').replace(/\s+$/, '');
+        if ((acMemos[iso] || '') === text) return;
+        if (text) acMemos[iso] = text; else delete acMemos[iso];
+        if (acUser && acDb) {
+            acDb.collection('memos').doc(acUser.uid).set({
+                days: { [iso]: text || firebase.firestore.FieldValue.delete() },
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).then(() => acMemoStatus('✓ 저장됨')).catch(e => acMemoStatus('⚠️ 저장 실패: ' + e.message));
+        } else {
+            localStorage.setItem('acMemos', JSON.stringify(acMemos));
+            acMemoStatus('✓ 이 기기에 저장됨');
+        }
+    }
+    function acMemoStatus(msg) {
+        const n = new Date();
+        acMemoMsg = `${msg} ${n.getHours()}:${String(n.getMinutes()).padStart(2, '0')}`;
+        document.querySelectorAll('.ac-auth-msg').forEach(e => e.textContent = acMemoMsg);
+    }
+    // 입력 중이 아니면 화면 새로 그리기
+    function acRefreshViews() {
+        if (document.activeElement?.classList?.contains('ac-memo')) { acRenderPending = true; return; }
+        acRenderPending = false;
+        if (document.getElementById('tab-academic')?.classList.contains('active')) renderAcademicTab();
+        if (document.getElementById('tab-weekplan')?.classList.contains('active') && typeof renderWeekPlan === 'function') renderWeekPlan();
+    }
+    function acAuthHtml() {
+        const msg = `<span class="ac-auth-msg">${acMemoMsg}</span>` + (wkMyName() ? '' : `<div style="flex-basis:100%;">🚇 내시간표에서 선생님을 고르고 ⭐ 기본으로 저장하면, 날짜 아래에 그날 내 수업 교시가 표시됩니다.</div>`);
+        if (!FIREBASE_CONFIG) return `<div class="ac-auth">📝 날짜 칸에 바로 메모를 쓸 수 있어요 (지금은 이 기기에만 저장) ${msg}</div>`;
+        if (acUser) return `<div class="ac-auth">👤 <b>${acMemoEsc(acUser.displayName || acUser.email || '')}</b> · 메모가 모든 기기에 동기화됩니다 <button onclick="acSignOut()">로그아웃</button> ${msg}</div>`;
+        if (acFbState === 'loading') return `<div class="ac-auth">⏳ 로그인 확인 중… ${msg}</div>`;
+        return `<div class="ac-auth"><button class="ac-google" onclick="acSignIn()"><b style="color:#4285f4">G</b> 구글 로그인</button> 하면 메모가 PC·휴대폰 어디서나 보입니다 (나만 보임) ${msg}</div>`;
+    }
+    function acRenderAuth() { document.querySelectorAll('.ac-auth-slot').forEach(e => e.innerHTML = acAuthHtml()); }
+    function acLoadScript(src) { return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); }); }
+    async function acFbInit() {
+        if (!FIREBASE_CONFIG || acFbState !== 'off') return;
+        acFbState = 'loading'; acRenderAuth();
+        try {
+            const v = 'https://www.gstatic.com/firebasejs/10.12.2/';
+            await acLoadScript(v + 'firebase-app-compat.js');
+            await Promise.all([acLoadScript(v + 'firebase-auth-compat.js'), acLoadScript(v + 'firebase-firestore-compat.js')]);
+            firebase.initializeApp(FIREBASE_CONFIG);
+            acDb = firebase.firestore();
+            firebase.auth().onAuthStateChanged(u => {
+                acUser = u; acFbState = 'ready';
+                if (acUnsub) { acUnsub(); acUnsub = null; }
+                if (!u) {
+                    try { acMemos = JSON.parse(localStorage.getItem('acMemos') || '{}'); } catch (e) { acMemos = {}; }
+                    acRenderAuth(); acRefreshViews(); return;
+                }
+                let first = true;
+                acUnsub = acDb.collection('memos').doc(u.uid).onSnapshot(doc => {
+                    const cloud = (doc.exists && doc.data().days) || {};
+                    if (first) {
+                        first = false;
+                        // 로그인 전에 이 기기에 써 둔 메모는 계정으로 옮김
+                        let local = {}; try { local = JSON.parse(localStorage.getItem('acMemos') || '{}'); } catch (e) { }
+                        const add = {};
+                        Object.entries(local).forEach(([k, t]) => { if (t && !cloud[k]) add[k] = t; else if (t && cloud[k] && cloud[k] !== t && !cloud[k].includes(t)) add[k] = cloud[k] + '\n' + t; });
+                        if (Object.keys(add).length) acDb.collection('memos').doc(u.uid).set({ days: add }, { merge: true });
+                        localStorage.removeItem('acMemos');
+                        Object.assign(cloud, add);
+                    }
+                    if (!doc.metadata.hasPendingWrites || first) acMemos = { ...cloud };
+                    acRenderAuth(); acRefreshViews();
+                }, e => acMemoStatus('⚠️ ' + e.message));
+            });
+        } catch (e) {
+            acFbState = 'off';
+            console.warn('Firebase 불러오기 실패', e);
+        }
+    }
+    async function acSignIn() {
+        if (/KAKAOTALK|NAVER|Instagram|FBAN|Line\//i.test(navigator.userAgent)) {
+            alert('카카오톡·네이버 앱 안에서는 구글 로그인이 막혀 있습니다.\n오른쪽 위 메뉴에서 "다른 브라우저로 열기"(크롬·사파리)를 눌러 주세요.');
+            return;
+        }
+        const provider = new firebase.auth.GoogleAuthProvider();
+        try { await firebase.auth().signInWithPopup(provider); }
+        catch (e) {
+            if (/popup/.test(e.code || '')) return firebase.auth().signInWithRedirect(provider);
+            showToast('로그인 실패: ' + (e.message || e.code));
+        }
+    }
+    function acSignOut() { firebase.auth().signOut(); }
 
     const acMonthKeys = () => Array.from({ length: 12 }, (_, i) => { const m = (2 + i) % 12 + 1; return `${m >= 3 ? acYear : acYear + 1}-${String(m).padStart(2, '0')}`; });
     function openAcPrint() {
@@ -14094,7 +14305,9 @@ window.ACADEMIC_CALENDARS = {
                 const h = info.h || [], evs = byDate[iso] || [];
                 const holName = info.hol ? info.hol.replace(/^\[\d+\]\s*/, '') : '';
                 const items = (holName && !evs.some(e => e.t.replace(/\s+/g, '').includes(holName.replace(/\s+/g, ''))) ? [{ t: holName, c: 'holi' }] : [])
-                    .concat(evs.map(e => ({ t: e.t, c: acEvClass(e.t) })));
+                    .concat(evs.map(e => ({ t: e.t, c: acEvClass(e.t) })))
+                    .concat(acMemoLines(iso).map(t => ({ t: '✎ ' + t, c: 'memo' })));
+                acMyChanges(iso).add.forEach(a => items.unshift({ t: `${a.p}교시 ${a.text}`, c: 'subx' }));
                 let tag = '';
                 if (!info.hol && h.length && h.every(x => x === 0)) tag = '수업 없음';
                 else if (!info.hol && h.some(x => x === 0)) tag = `${h.map((x, i) => x === 0 ? i + 1 : 0).filter(Boolean).join('·')}학년 수업 없음`;
@@ -14134,7 +14347,9 @@ header { display: flex; justify-content: space-between; align-items: flex-end; b
 .sun .d, .hol .d { color: #dc2626; } .sat .d { color: #2563eb; }
 .tag { font-size: 6.5pt; font-weight: 700; color: #6b7280; }
 .ev { font-size: 7pt; line-height: 1.25; margin-bottom: .4mm; word-break: keep-all; overflow-wrap: anywhere; }
-.ev.exam { color: #b91c1c; font-weight: 800; } .ev.swap { color: #b45309; font-weight: 800; } .ev.holi { color: #dc2626; font-weight: 800; } .ev.worship { color: #7e22ce; } .ev.train { color: #0369a1; }
+.pp { display: flex; gap: .5mm; justify-content: center; margin-top: .6mm; } .pp i { font-style: normal; width: 3.2mm; height: 3.2mm; line-height: 3.2mm; text-align: center; font-size: 5.5pt; color: #d1d5db; border: .2mm solid #e5e7eb; border-radius: .5mm; }
+.pp i.on { background: #059669; border-color: #059669; color: white; font-weight: 800; }
+.ev.memo { color: #1d4ed8; } .ev.subx { background: #fee2e2; color: #b91c1c; font-weight: 800; border-radius: .6mm; padding: 0 .6mm; } .ev.exam { color: #b91c1c; font-weight: 800; } .ev.swap { color: #b45309; font-weight: 800; } .ev.holi { color: #dc2626; font-weight: 800; } .ev.worship { color: #7e22ce; } .ev.train { color: #0369a1; }
 .foot { display: flex; gap: 4mm; margin-top: 2mm; height: 25mm; }
 .ft { font-size: 8.5pt; font-weight: 800; color: #065f46; margin-bottom: 1mm; }
 .hrsbox { width: 95mm; flex: 0 0 auto; }
@@ -14790,8 +15005,10 @@ ${body}
             const list = (arr, c, title) => arr.length ? `<div class="acwd-sec ${c}">${title}</div>${wkList(arr, rep, me)}` : '';
             return `<div class="acwd-col${cls}${d.iso < today ? ' past' : ''}">
                 <div class="acwd-head"><span class="acwd-dow${dowCls}">${d.dow}</span><span class="acwd-date">${d.m}/${d.d}</span>${d.iso === today ? '<span class="wk-today-tag">오늘</span>' : ''}</div>
+                ${acPeriodStrip(d.iso)}
                 ${list(d.student, 'stu', '🎒 학생 활동')}${list(d.teacher, 'tch', '👩‍🏫 교사 활동')}
                 ${!d.student.length && !d.teacher.length ? '<div class="acwd-tag">일정 없음</div>' : ''}
+                ${acMemoBox(d.iso, 'acwd-memo')}
             </div>`;
         };
         const wd = days.filter(d => !/[토일]/.test(d.dow)), we = days.filter(d => /[토일]/.test(d.dow));
@@ -14814,6 +15031,7 @@ ${body}
             </div>`;
         }
         body.innerHTML = html;
+        acMemoFitAll(body); acFbInit();
     }
 
     // ===== 🖥️ 바탕화면 모드 =====
