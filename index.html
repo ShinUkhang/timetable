@@ -1861,6 +1861,7 @@
     .acwd-col:last-child { border-right: none; }
     .acwd-col.today { background: #f0fdf4; }
     .acwd-col.off { background: #f9fafb; }
+    .acwd-col.past { opacity: .6; }
     .acwd-weekend .acwd-col { min-height: 0; }
     .acwd-head { display: flex; align-items: baseline; gap: 6px; padding: 7px 0 6px; margin-bottom: 6px; border-bottom: 2px solid #065f46; }
     .acwd-dow { font-size: 17px; font-weight: 900; color: #065f46; }
@@ -14783,17 +14784,23 @@ ${body}
         titleEl.innerHTML = `${md(plan.start)} ~ ${md(plan.end)}${isCurrent ? '<span class="wk-now">이번 주</span>' : ''}`;
 
         const days = plan.days.filter(d => d.student.length || d.teacher.length || !/[토일]/.test(d.dow));
-        let html = `<div class="wk-days">${days.map(d => {
-            const cls = d.iso === today ? ' today' : (d.iso < today ? ' past' : '');
+        const wkCol = d => {
+            const cls = d.iso === today ? ' today' : '';
             const dowCls = d.dow === '토' ? ' sat' : d.dow === '일' ? ' sun' : '';
-            return `<div class="wk-day${cls}">
-                <div class="wk-day-head"><span class="wk-day-date">${d.m}/${d.d}</span><span class="wk-day-dow${dowCls}">${d.dow}</span>${d.iso === today ? '<span class="wk-today-tag">오늘</span>' : ''}</div>
-                <div class="wk-day-cols">
-                    <div class="wk-col"><div class="wk-col-title stu">🎒 학생 활동</div>${wkList(d.student, rep, me)}</div>
-                    <div class="wk-col"><div class="wk-col-title tch">👩‍🏫 교사 활동</div>${wkList(d.teacher, rep, me)}</div>
-                </div>
+            const list = (arr, c, title) => arr.length ? `<div class="acwd-sec ${c}">${title}</div>${wkList(arr, rep, me)}` : '';
+            return `<div class="acwd-col${cls}${d.iso < today ? ' past' : ''}">
+                <div class="acwd-head"><span class="acwd-dow${dowCls}">${d.dow}</span><span class="acwd-date">${d.m}/${d.d}</span>${d.iso === today ? '<span class="wk-today-tag">오늘</span>' : ''}</div>
+                ${list(d.student, 'stu', '🎒 학생 활동')}${list(d.teacher, 'tch', '👩‍🏫 교사 활동')}
+                ${!d.student.length && !d.teacher.length ? '<div class="acwd-tag">일정 없음</div>' : ''}
             </div>`;
-        }).join('')}</div>`;
+        };
+        const wd = days.filter(d => !/[토일]/.test(d.dow)), we = days.filter(d => /[토일]/.test(d.dow));
+        // 월요일 기준으로 주마다 한 줄씩
+        const monOf = iso => { const d = ccfDateFromIso(iso); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return toIsoDate(d); };
+        const groups = [];
+        wd.forEach(d => { const k = monOf(d.iso); let g = groups.find(x => x.k === k); if (!g) groups.push(g = { k, items: [] }); g.items.push(d); });
+        let html = groups.map(g => `${groups.length > 1 ? `<div class="acwd-sec" style="margin:10px 2px 4px; font-size:12.5px;">${+g.k.slice(5, 7)}/${+g.k.slice(8)} 주</div>` : ''}<div class="acwd-scroll"><div class="acwd" style="grid-template-columns: repeat(5, minmax(150px, 1fr));">${['월', '화', '수', '목', '금'].map(dw => { const d = g.items.find(x => x.dow === dw); return d ? wkCol(d) : '<div class="acwd-col off"></div>'; }).join('')}</div></div>`).join('')
+            + (we.length ? `<div class="acwd-weekend"><div class="acwd-sec">주말</div><div class="acwd acwd-we">${we.map(wkCol).join('')}</div></div>` : '');
 
         const refItems = [...plan.refs.student, ...plan.refs.teacher];
         const noticeItems = [...plan.notices.a, ...plan.notices.b];
