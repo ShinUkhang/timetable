@@ -15915,7 +15915,7 @@ ${body}
         const strip = t => t.replace(/^[^\p{L}\p{N}]+\s*/u, '');
         // 1쪽: 자리표
         const desk = c => c.empty ? `<div class="dk empty">${esc(c.label || '')}</div>`
-            : `<div class="dk"><div class="nm">${c.role ? `<i style="background:${c.roleColor || '#ca8a04'}">${esc(c.role)}</i>` : ''}${esc(c.name)}</div><div class="ex">${esc(c.ext)}${c.hrClass ? `<span class="hr"> · ${esc(c.hrClass)} ${esc(c.hrExt || '')}</span>` : ''}</div></div>`;
+            : `<div class="dk"><div class="ln"><span class="nm${String(c.name).length >= 5 ? ' long' : ''}">${esc(c.name)}</span><span class="ex${String(c.ext).length > 4 ? ' long' : ''}">${esc(c.ext)}</span></div>${c.role || c.hrClass ? `<div class="sub">${c.role ? esc(c.role) : ''}${c.role && c.hrClass ? ' · ' : ''}${c.hrClass ? `담임 ${esc(c.hrClass)} (교실 ${esc(c.hrExt || '')})` : ''}</div>` : ''}</div>`;
         const page1 = seatLayoutSections.map(sec => `<div class="sec"><div class="st">${esc(strip(sec.title))}</div>
             ${sec.columns.map(col => `<div class="col"><div class="ch">${esc(col.header)}</div>${col.rows.map(r => `<div class="row">${r.map(desk).join('')}</div>`).join('')}</div>`).join('')}</div>`).join('');
         // 2쪽: 가나다순 연락처
@@ -15933,16 +15933,21 @@ body { margin: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-seri
 .page:last-child { page-break-after: auto; break-after: auto; }
 header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #1e3a8a; padding-bottom: 1.5mm; margin-bottom: 2.5mm; }
 h1 { margin: 0; font-size: 17pt; color: #1e3a8a; } .meta { font-size: 8.5pt; color: #6b7280; }
-.seats { column-count: 5; column-gap: 2.5mm; column-fill: balance; }
+.seats { column-count: 4; column-gap: 3mm; column-fill: balance; }
 .sec { margin-bottom: 2mm; }
 .st { break-after: avoid; font-size: 10pt; font-weight: 900; color: white; background: #1e3a8a; padding: .8mm 2mm; border-radius: 1mm; margin-bottom: 1mm; }
 .col { break-inside: avoid; border: 1px solid #cbd5e1; border-radius: 1mm; padding: 1mm; margin-bottom: 1.2mm; }
 .ch { font-size: 8.5pt; font-weight: 800; color: #1e3a8a; margin-bottom: .6mm; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: .8mm; margin-bottom: .8mm; }
-.dk { border: 1px solid #94a3b8; border-radius: .8mm; padding: .7mm 1.1mm; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8mm; margin-bottom: .8mm; }
+.dk { border: 1px solid #94a3b8; border-radius: .8mm; padding: .8mm 1.4mm; }
+.ln { display: flex; justify-content: space-between; align-items: baseline; gap: 1mm; }
+.sub { font-size: 7pt; color: #64748b; margin-top: .2mm; white-space: nowrap; overflow: hidden; }
 .dk.empty { border-style: dashed; color: #cbd5e1; font-size: 6.5pt; }
-.nm { font-size: 10pt; font-weight: 800; } .nm i { font-style: normal; color: white; font-size: 6pt; padding: 0 .8mm; border-radius: .6mm; margin-right: .8mm; vertical-align: 1px; }
-.ex { font-size: 10pt; font-weight: 900; color: #1d4ed8; } .hr { font-size: 7.5pt; font-weight: 600; color: #475569; }
+.nm { font-size: 11.5pt; font-weight: 800; color: #111827; white-space: nowrap; letter-spacing: -.2px; }
+.ex { font-size: 13pt; font-weight: 900; color: #1d4ed8; font-variant-numeric: tabular-nums; letter-spacing: .3px; white-space: nowrap; }
+.ex.long { font-size: 8.5pt; letter-spacing: -.2px; }
+.nm { overflow: hidden; min-width: 0; } .nm.long { font-size: 8.5pt; letter-spacing: -.4px; }
+.dk { min-width: 0; overflow: hidden; }
 .lists { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; align-items: start; }
 .pl { width: 100%; border-collapse: collapse; font-size: 7.6pt; }
 .pl th { background: #1e3a8a; color: white; padding: .7mm; font-size: 7pt; }
@@ -15953,8 +15958,7 @@ h1 { margin: 0; font-size: 17pt; color: #1e3a8a; } .meta { font-size: 8.5pt; col
 .hrt { width: 100%; border-collapse: collapse; font-size: 8pt; text-align: center; }
 .hrt th { background: #e0e7ff; color: #1e3a8a; padding: .7mm; } .hrt td { border: 1px solid #cbd5e1; padding: .5mm; } .hrt .e { font-weight: 900; color: #1d4ed8; }
 </style></head><body>
-<section class="page">${head('교직원 자리표')}<div class="seats">${page1}</div></section>
-<section class="page">${head('교직원 전화번호 (가나다순)')}<div class="lists">${page2}</div><div class="hrs">${hr}</div></section>
+<section class="page">${head('교직원 자리표 · 내선번호')}<div class="seats">${page1}</div></section>
 </body></html>`;
         let frame = document.getElementById('staffPrintFrame');
         if (frame) frame.remove();
