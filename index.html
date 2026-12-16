@@ -1809,6 +1809,30 @@
     .ac-ev mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; }
     .ac-tag { font-size: 11px; font-weight: 800; color: var(--gray-500); align-self: center; }
     .ac-mhead { font-size: 15px; font-weight: 900; color: var(--gray-800); margin: 6px 2px 6px; }
+    .acc-head { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; }
+    .acc-nav { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gray-300); background: white; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .acc-toggle { margin-left: auto; display: flex; border: 1px solid var(--gray-300); border-radius: 10px; overflow: hidden; }
+    .acc-toggle button { border: none; background: white; font-size: 12px; font-weight: 800; padding: 6px 10px; color: var(--gray-600); cursor: pointer; }
+    .acc-toggle button.on { background: #065f46; color: white; }
+    .acc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid var(--gray-200); border-radius: 12px; overflow: hidden; background: var(--gray-200); gap: 1px; }
+    .acc-wd { background: #f1f5f9; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--gray-600); padding: 5px 0; }
+    .acc-wd.sun { color: #dc2626; } .acc-wd.sat { color: #2563eb; }
+    .acc-cell { background: white; min-height: 92px; padding: 3px 3px 4px; cursor: pointer; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .acc-cell.other { background: #f8fafc; } .acc-cell.other .acc-d { color: var(--gray-300); }
+    .acc-cell.off:not(.other) { background: #fafafa; }
+    .acc-cell.today .acc-d { background: #10b981; color: white !important; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+    .acc-cell.sel { box-shadow: inset 0 0 0 2px #047857; }
+    .acc-d { font-size: 12px; font-weight: 800; color: var(--gray-700); padding-left: 2px; }
+    .acc-cell.sun .acc-d, .acc-cell.hol .acc-d { color: #dc2626; } .acc-cell.sat .acc-d { color: #2563eb; }
+    .acc-ev { font-size: 10.5px; line-height: 1.3; border-radius: 4px; padding: 1px 3px; background: var(--gray-100); color: var(--gray-700); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acc-ev.exam { background: #fee2e2; color: #991b1b; font-weight: 700; }
+    .acc-ev.holi { background: #fef2f2; color: #dc2626; font-weight: 700; }
+    .acc-ev.worship { background: #f3e8ff; color: #6b21a8; }
+    .acc-ev.train { background: #e0f2fe; color: #075985; }
+    .acc-more { font-size: 10px; font-weight: 800; color: #047857; padding-left: 3px; }
+    .acc-hint { text-align: center; font-size: 12px; color: var(--gray-500); padding: 12px 0; }
+    @media (min-width: 900px) { .acc-cell { min-height: 110px; } .acc-ev { font-size: 11.5px; } }
+    @media (max-width: 600px) { .acc-cell { min-height: 74px; padding: 2px 1px 3px; } .acc-ev { font-size: 9.5px; padding: 1px 2px; white-space: normal; word-break: break-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: clip; } }
     .nb-hero { border-radius: 18px; padding: 16px; margin-bottom: 12px; color: white; background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #38bdf8 100%); box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25); }
     .nb-hero .room-btn.primary { color: #1d4ed8; }
     .nb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
@@ -13679,7 +13703,8 @@ window.ACADEMIC_CALENDAR_DATA = { "title": "2027학년도 학사일정", "versio
         { k: 'cmte', label: '🏛️ 운영위', re: /운영위원회/ },
         { k: 'entr', label: '🎓 입시', re: /수시|정시|원서|합격|충원|추가모집|수강신청/ }
     ];
-    let acFilter = 'all', acGrade = 0, acMonth = null;
+    let acFilter = 'all', acGrade = 0, acMonth = null, acView = 'cal', acSel = null;
+    function acShiftMonth(n) { const [y, m] = acMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; if (k < '2027-03' || k > '2028-02') return; acMonth = k; acSel = null; renderAcademicTab(); }
 
     function acEvClass(t) {
         if (/고사|학평|모평|수능/.test(t)) return 'exam';
@@ -13726,7 +13751,7 @@ window.ACADEMIC_CALENDAR_DATA = { "title": "2027학년도 학사일정", "versio
         document.getElementById('acMonths').innerHTML = months.map(x => {
             const key = `${x.y}-${String(x.m).padStart(2, '0')}`;
             const n = searching ? D.events.filter(e => e.d.startsWith(key) && match(e)).length : 0;
-            return `<button class="ac-month${!searching && key === acMonth ? ' active' : ''}${key === curKey ? ' now' : ''}" onclick="acMonth='${key}'; document.getElementById('acSearch').value=''; acFilter='all'; acGrade=0; renderAcademicTab();">${x.m}월${searching && n ? `<small style="display:block; font-size:10px; color:#047857;">${n}</small>` : ''}</button>`;
+            return `<button class="ac-month${!searching && key === acMonth ? ' active' : ''}${key === curKey ? ' now' : ''}" onclick="acMonth='${key}'; acSel=null; document.getElementById('acSearch').value=''; acFilter='all'; acGrade=0; renderAcademicTab();">${x.m}월${searching && n ? `<small style="display:block; font-size:10px; color:#047857;">${n}</small>` : ''}</button>`;
         }).join('');
 
         const hl = t => { let h = esc(t); if (q) q.split(/\s+/).filter(Boolean).forEach(w => { h = h.split(esc(w)).join(`<mark>${esc(w)}</mark>`); }); return h; };
@@ -13769,7 +13794,36 @@ window.ACADEMIC_CALENDAR_DATA = { "title": "2027학년도 학사일정", "versio
                 if (!D.days[iso] && !byDate[iso]) continue;
                 isos.push(iso);
             }
-            html = `<div class="ac-mhead">${y}년 ${m}월</div>` + (isos.length ? `<div class="ac-list">${isos.map(dayRow).join('')}</div>` : '<div class="lib-empty">이 달에는 일정이 없습니다.</div>');
+            const head = `<div class="acc-head"><button class="acc-nav" onclick="acShiftMonth(-1)">‹</button><div class="ac-mhead" style="margin:0;">${y}년 ${m}월</div><button class="acc-nav" onclick="acShiftMonth(1)">›</button>
+                <div class="acc-toggle"><button class="${acView === 'cal' ? 'on' : ''}" onclick="acView='cal'; renderAcademicTab();">📅 달력</button><button class="${acView === 'list' ? 'on' : ''}" onclick="acView='list'; renderAcademicTab();">☰ 목록</button></div></div>`;
+            if (acView === 'cal') {
+                const first = new Date(y, m - 1, 1), start = new Date(y, m - 1, 1 - first.getDay());
+                if (!acSel && todayIso.startsWith(acMonth)) acSel = todayIso;
+                let g = '<div class="acc-grid">' + ['일', '월', '화', '수', '목', '금', '토'].map((w, i) => `<div class="acc-wd${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('');
+                for (let i = 0; i < 42; i++) {
+                    const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+                    if (i >= 35 && dt.getMonth() !== m - 1) break;
+                    const iso = toIsoDate(dt), wd = dt.getDay(), info = D.days[iso] || {}, evs = byDate[iso] || [];
+                    const other = dt.getMonth() !== m - 1;
+                    const h = info.h || [];
+                    const off = info.hol || (h.length && h.every(x => x === 0));
+                    const holName = info.hol ? info.hol.replace(/^\[\d+\]\s*/, '') : '';
+                    const items = (holName && !evs.some(e => e.t.replace(/\s+/g, '').includes(holName.replace(/\s+/g, ''))) ? [{ t: holName, c: 'holi' }] : [])
+                        .concat(evs.map(e => ({ t: e.t, c: acEvClass(e.t) })));
+                    const cls = ['acc-cell', other ? 'other' : '', wd === 0 ? 'sun' : wd === 6 ? 'sat' : '', info.hol ? 'hol' : '', off ? 'off' : '', iso === todayIso ? 'today' : '', iso === acSel ? 'sel' : ''].join(' ');
+                    g += `<div class="${cls}" onclick="acSel='${iso}'; ${other ? `acMonth='${iso.slice(0, 7)}'; ` : ''}renderAcademicTab();">
+                        <div class="acc-d">${dt.getDate()}</div>
+                        ${other ? '' : items.slice(0, 3).map(x => `<div class="acc-ev ${x.c}">${esc(x.t)}</div>`).join('') + (items.length > 3 ? `<div class="acc-more">+${items.length - 3}</div>` : '')}
+                    </div>`;
+                }
+                g += '</div>';
+                const detail = acSel && acSel.startsWith(acMonth)
+                    ? `<div class="ac-list" style="margin-top:10px;">${dayRow(acSel)}</div>`
+                    : '<div class="acc-hint">날짜를 누르면 그날 일정을 자세히 볼 수 있어요.</div>';
+                html = head + g + detail;
+            } else {
+                html = head + (isos.length ? `<div class="ac-list">${isos.map(dayRow).join('')}</div>` : '<div class="lib-empty">이 달에는 일정이 없습니다.</div>');
+            }
         }
         document.getElementById('acBody').innerHTML = html;
         if (!searching) setTimeout(() => document.querySelector('#acMonths .ac-month.active')?.scrollIntoView({ inline: 'center', block: 'nearest' }), 0);
