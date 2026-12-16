@@ -1853,6 +1853,26 @@
     .acw-title { font-size: 15px; font-weight: 900; color: #065f46; }
     .acw-close { margin-left: auto; border: 1px solid var(--gray-300); background: white; border-radius: 999px; font-size: 12px; font-weight: 800; padding: 5px 10px; cursor: pointer; color: var(--gray-600); }
     .acw-note { font-size: 11.5px; color: var(--gray-500); margin: 0 2px 8px; }
+    .acwd-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -2px; padding: 0 2px 4px; }
+    .acwd { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); border: 1.5px solid #065f46; border-radius: 12px; overflow: hidden; background: white; min-width: 760px; }
+    .acwd.acwd-we { grid-template-columns: repeat(2, minmax(150px, 1fr)); min-width: 0; }
+    .acwd-weekend { margin-top: 8px; }
+    .acwd-col { border-right: 1px solid var(--gray-200); padding: 0 7px 8px; display: flex; flex-direction: column; min-height: 320px; min-width: 0; }
+    .acwd-col:last-child { border-right: none; }
+    .acwd-col.today { background: #f0fdf4; }
+    .acwd-col.off { background: #f9fafb; }
+    .acwd-weekend .acwd-col { min-height: 0; }
+    .acwd-head { display: flex; align-items: baseline; gap: 6px; padding: 7px 0 6px; margin-bottom: 6px; border-bottom: 2px solid #065f46; }
+    .acwd-dow { font-size: 17px; font-weight: 900; color: #065f46; }
+    .acwd-dow.sun { color: #dc2626; } .acwd-dow.sat { color: #2563eb; }
+    .acwd-date { font-size: 12px; font-weight: 800; color: var(--gray-500); }
+    .acwd-tag { font-size: 10.5px; font-weight: 800; color: var(--gray-500); margin-bottom: 4px; }
+    .acwd-evs { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+    .acwd-evs .ac-ev { white-space: normal; font-size: 11.5px; }
+    .acwd-sec { font-size: 11px; font-weight: 900; margin: 6px 0 2px; color: #047857; }
+    .acwd-sec.stu { color: #2563eb; } .acwd-sec.tch { color: #9333ea; }
+    .acwd-col .wk-list, .acwd-col ul { font-size: 11.5px; padding-left: 0; }
+    .acwd-memo { flex: 1; min-height: 40px; margin-top: 6px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, #e5e7eb 21px, #e5e7eb 22px); }
     .acw-sec { font-size: 11px; font-weight: 800; color: #047857; margin: 4px 0 3px; }
     .acc-hint { text-align: center; font-size: 12px; color: var(--gray-500); padding: 12px 0; }
     @media (min-width: 900px) { .acc-cell { min-height: 110px; } .acc-ev { font-size: 11.5px; } }
@@ -12860,6 +12880,30 @@ window.ACADEMIC_CALENDARS = {
                 eventClassSel.appendChild(optEv);
             }
         });
+        // 특별실·교과교실 (선생님 시간표의 '설렘', '교과1', '신A' 등으로 모음)
+        const og = document.createElement('optgroup');
+        og.label = '특별실·교과교실';
+        ['설렘온', '학습카페', '교과교실1', '교과교실2', '신나는AI'].forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = 'room:' + r; opt.text = '🚪 ' + r + ' 시간표';
+            og.appendChild(opt);
+        });
+        sel.appendChild(og);
+    }
+
+    // 특별실 시간표: { 교시: { 요일: [{ subject, teacher }] } }
+    function roomWeeklySchedule(room) {
+        const aliases = Object.entries(ROOM_TIMETABLE_ALIAS).filter(([, r]) => r === room).map(([a]) => a);
+        const out = {};
+        for (const t of teachers) for (let p = 1; p <= 7; p++) for (const d of days) {
+            const text = schedule[t]?.[p]?.[d] || '';
+            const lines = text.split('\n').map(x => x.trim()).filter(Boolean);
+            const hit = lines.find(l => aliases.some(a => l === a || l.endsWith(' ' + a)));
+            if (!hit) continue;
+            const subj = lines.filter(l => l !== hit).join(' ') || hit.replace(new RegExp('\\s*(' + aliases.join('|') + ')$'), '');
+            ((out[p] = out[p] || {})[d] = out[p][d] || []).push({ subject: subj, teacher: t, tag: hit.endsWith('B') && room === '신나는AI' ? hit : '' });
+        }
+        return out;
     }
 
     function isFree(text) {
@@ -13187,9 +13231,12 @@ window.ACADEMIC_CALENDARS = {
         const cls = document.getElementById('classSelect').value;
         if(!cls) return;
 
+        const isRoom = cls.startsWith('room:');
+        const roomName = isRoom ? cls.slice(5) : '';
+        const roomSched = isRoom ? roomWeeklySchedule(roomName) : null;
         const classTitleEl = document.getElementById('classTimetableTitle');
         if (classTitleEl) {
-            classTitleEl.innerHTML = `🏫 [${cls}반] 일과 시간표 ${getScheduleNoticeBadge(12)}`;
+            classTitleEl.innerHTML = isRoom ? `🚪 [${roomName}] 사용 시간표 ${getScheduleNoticeBadge(12)}` : `🏫 [${cls}반] 일과 시간표 ${getScheduleNoticeBadge(12)}`;
         }
         const todayStr = getTodayDayStr();
         const table = document.getElementById('classTimetableTable');
@@ -13206,8 +13253,8 @@ window.ACADEMIC_CALENDARS = {
             for(let d of days) {
                 const isToday = (d === todayStr);
                 const todayClass = isToday ? ' today-col' : '';
-                let cellData = classSchedule[cls]?.[p]?.[d];
-                const proctorRow = isProctorWeekActive() ? window.SENIOR_PROCTOR_DATA.days[d]?.periods?.[p] : null;
+                let cellData = isRoom ? roomSched[p]?.[d] : classSchedule[cls]?.[p]?.[d];
+                const proctorRow = !isRoom && isProctorWeekActive() ? window.SENIOR_PROCTOR_DATA.days[d]?.periods?.[p] : null;
                 const proctorIdx = window.SENIOR_PROCTOR_DATA ? window.SENIOR_PROCTOR_DATA.classes.findIndex(c => c.id === cls) : -1;
                 if (proctorRow && proctorIdx >= 0) {
                     // 3학년 이동수업 없는 주간: 임장 교사 표시
@@ -13781,25 +13828,28 @@ window.ACADEMIC_CALENDARS = {
         const plan = (weekPlans || []).find(p => p.days.some(d => d.iso >= isos[0] && d.iso <= isos[6]));
         const rep = plan ? wkRepeatedSet(plan) : null, me = plan ? wkMyName() : null;
         const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
-        let body = '';
+        let body = '', weekendHtml = '';
         dates.forEach((dt, i) => {
             const iso = isos[i], wd = dt.getDay(), info = D.days[iso] || {};
             const evs = byDate[iso] || [];
             const pd = plan?.days.find(d => d.iso === iso);
             const hasPlan = pd && (pd.student.length || pd.teacher.length);
-            if ((wd === 0 || wd === 6) && !evs.length && !hasPlan) return;
+            const weekend = wd === 0 || wd === 6;
+            if (weekend && !evs.length && !hasPlan) return;
             const holName = info.hol ? info.hol.replace(/^\[\d+\]\s*/, '') : '';
             const pills = (holName && !evs.some(e => e.t.replace(/\s+/g, '').includes(holName.replace(/\s+/g, ''))) ? [`<span class="ac-ev holi">${esc(holName)}</span>`] : [])
                 .concat(evs.map(e => `<span class="ac-ev ${acEvClass(e.t)}">${esc(e.t)}</span>`));
             const h = info.h || [];
             const tag = !info.hol && h.length && h.every(x => x === 0) ? '수업 없음' : (!info.hol && h.some(x => x === 0) ? `${h.map((x, k) => x === 0 ? k + 1 : 0).filter(Boolean).join('·')}학년 수업 없음` : '');
-            body += `<div class="wk-day${iso === todayIso ? ' today' : ''}">
-                <div class="wk-day-head"><span class="wk-day-date">${md(dt)}</span><span class="wk-day-dow${wd === 6 ? ' sat' : wd === 0 || info.hol ? ' sun' : ''}">${WEEKDAY_NAMES[wd]}</span>${tag ? `<span class="ac-tag" style="margin-left:6px;">${tag}</span>` : ''}</div>
-                <div class="acw-sec">📆 학사일정</div><div class="ac-evs" style="margin-bottom:4px;">${pills.join('') || '<span class="ac-tag">-</span>'}</div>
-                ${hasPlan ? `<div class="wk-day-cols">
-                    <div class="wk-col"><div class="wk-col-title stu">🎒 학생 활동</div>${wkList(pd.student, rep, me)}</div>
-                    <div class="wk-col"><div class="wk-col-title tch">👩‍🏫 교사 활동</div>${wkList(pd.teacher, rep, me)}</div></div>` : ''}
+            const list = (arr, cls, title) => arr.length ? `<div class="acwd-sec ${cls}">${title}</div>${wkList(arr, rep, me)}` : '';
+            const col = `<div class="acwd-col${iso === todayIso ? ' today' : ''}${info.hol || tag === '수업 없음' ? ' off' : ''}${weekend ? ' we' : ''}">
+                <div class="acwd-head"><span class="acwd-dow${wd === 6 ? ' sat' : wd === 0 || info.hol ? ' sun' : ''}">${WEEKDAY_NAMES[wd]}</span><span class="acwd-date">${md(dt)}</span>${iso === todayIso ? '<span class="wk-today-tag">오늘</span>' : ''}</div>
+                ${tag ? `<div class="acwd-tag">${tag}</div>` : ''}
+                <div class="acwd-evs">${pills.join('') || ''}</div>
+                ${hasPlan ? list(pd.student, 'stu', '🎒 학생') + list(pd.teacher, 'tch', '👩‍🏫 교사') : ''}
+                <div class="acwd-memo"></div>
             </div>`;
+            if (weekend) weekendHtml += col; else body += col;
         });
         const planNote = plan ? `<div class="acw-note">✅ 주간 교육활동 계획이 함께 표시됩니다.</div>`
             : (acWkLoading ? '<div class="acw-note">주간 교육활동 계획을 확인하는 중… ⏳</div>' : '<div class="acw-note">이 주의 주간 교육활동 계획(주간일정)은 아직 올라오지 않았습니다. 올라오면 여기에 함께 나옵니다.</div>');
@@ -13808,7 +13858,8 @@ window.ACADEMIC_CALENDARS = {
                 <div class="acw-title">${md(dates[0])} ~ ${md(dates[6])} 위클리</div>
                 <button class="acc-nav" onclick="acShiftWeek(1)">›</button>
                 <button class="acw-close" onclick="acWeek=null; renderAcademicTab();">닫기 ✕</button></div>
-            ${planNote}<div class="wk-days">${body}</div></div>`;
+            ${planNote}<div class="acwd-scroll"><div class="acwd">${body}</div></div>
+            ${weekendHtml ? `<div class="acwd-weekend"><div class="acwd-sec">주말</div><div class="acwd acwd-we">${weekendHtml}</div></div>` : ''}</div>`;
     }
     function acShiftMonth(n) { const [y, m] = acMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; if (k < `${acYear}-03` || k > `${acYear + 1}-02`) return; acMonth = k; acSel = null; acWeek = null; renderAcademicTab(); }
 
