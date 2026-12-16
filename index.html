@@ -1778,6 +1778,22 @@
     .room-btn { font-size: 12.5px; font-weight: 800; color: white; text-decoration: none; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.4); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
     .room-btn.primary { background: white; color: #c2410c; border-color: white; }
     .room-week { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .nb-hero { border-radius: 18px; padding: 16px; margin-bottom: 12px; color: white; background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #38bdf8 100%); box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25); }
+    .nb-hero .room-btn.primary { color: #1d4ed8; }
+    .nb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .nb-stat { background: white; border: 1px solid var(--gray-200); border-radius: 14px; padding: 10px 6px; text-align: center; }
+    .nb-stat b { display: block; font-size: 24px; font-weight: 900; color: var(--gray-800); }
+    .nb-stat span { font-size: 11.5px; font-weight: 700; color: var(--gray-500); }
+    .nb-stat.warn b { color: #dc2626; } .nb-stat.today b { color: #d97706; }
+    .nb-list { display: flex; flex-direction: column; gap: 8px; }
+    .nb-item { display: flex; align-items: center; gap: 10px; background: white; border: 1px solid var(--gray-200); border-left: 5px solid #3b82f6; border-radius: 12px; padding: 10px 12px; }
+    .nb-item.late { border-left-color: #dc2626; background: #fef2f2; } .nb-item.today { border-left-color: #f59e0b; background: #fffbeb; }
+    .nb-id { font-weight: 900; font-size: 14px; color: var(--gray-800); min-width: 72px; }
+    .nb-who { flex: 1; font-size: 13px; color: var(--gray-700); line-height: 1.4; }
+    .nb-who small { display: block; color: var(--gray-500); font-size: 11.5px; }
+    .nb-due { text-align: right; font-size: 12px; font-weight: 800; color: #2563eb; white-space: nowrap; }
+    .nb-item.late .nb-due { color: #dc2626; } .nb-item.today .nb-due { color: #d97706; }
+    .nb-due small { display: block; font-weight: 600; color: var(--gray-500); }
     .room-arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--gray-300); background: white; font-size: 18px; font-weight: 800; cursor: pointer; }
     .room-week-label { flex: 1; height: 36px; border-radius: 10px; border: 1px solid var(--gray-300); background: white; font-size: 13.5px; font-weight: 800; color: var(--gray-800); cursor: pointer; }
     .room-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
@@ -2641,6 +2657,18 @@
         <div id="roomBody"><div class="lib-empty">장소 예약을 불러오는 중입니다… ⏳</div></div>
     </section>
 
+    <section id="tab-notebook" class="tab-content">
+        <div class="room-hero nb-hero">
+            <div class="room-hero-title">💻 노트북 대여 현황</div>
+            <div class="room-hero-sub">신나는 AI 교실 노트북을 지금 누가 빌려 갔는지 보여 줍니다. 대여·반납 입력은 관리 시트에서 합니다. (학생 이름은 가려서 표시)</div>
+            <div class="room-hero-actions">
+                <a class="room-btn primary" href="https://docs.google.com/spreadsheets/d/1N4pPA5mxCA1GorYOPudZj-50ajZpyvWQw9pc5CAy9s8/edit" target="_blank">✍️ 관리 시트 열기</a>
+                <button class="room-btn" onclick="fetchNotebookData(true)">🔄 새로고침</button>
+            </div>
+        </div>
+        <div id="nbBody"><div class="lib-empty">대여 현황을 불러오는 중입니다… ⏳</div></div>
+    </section>
+
     <section id="tab-group" class="tab-content">
         <div class="m-card">
             <div class="m-card-title">👥 공통 공강 시간 계산</div>
@@ -2883,6 +2911,10 @@
     <button id="navItemRoom" class="nav-item nav-secondary" onclick="switchTab('tab-room', this)">
         <span class="nav-icon">🚪</span>
         <span class="nav-label">장소예약</span>
+    </button>
+    <button id="navItemNotebook" class="nav-item nav-secondary" onclick="switchTab('tab-notebook', this)">
+        <span class="nav-icon">💻</span>
+        <span class="nav-label">노트북대여</span>
     </button>
     <button id="navItemLibrary" class="nav-item nav-secondary" onclick="switchTab('tab-library', this)">
         <span class="nav-icon">📚</span>
@@ -12086,6 +12118,8 @@ window.SENIOR_PROCTOR_DATA = {
             renderLibraryTab();
         } else if (tabId === 'tab-room') {
             if (roomData) renderRoomTab(); else fetchRoomData();
+        } else if (tabId === 'tab-notebook') {
+            fetchNotebookData();
         } else if (tabId === 'tab-weekplan') {
             if (weekPlans) renderWeekPlan(); else fetchWeekPlan();
         } else if (tabId === 'tab-proctor') {
@@ -13577,11 +13611,68 @@ window.SENIOR_PROCTOR_DATA = {
 
     document.addEventListener('DOMContentLoaded', ccfUpdateBar);
 
+    // ===== 💻 신나는 AI 교실 노트북 대여 현황 =====
+    // 관리 시트의 '앱표시' 탭(학생 이름을 가린 대여 중 목록)을 '웹에 게시'한 CSV 주소.
+    // 비어 있으면 안내만 보여 준다. 관리 시트 자체는 비공개로 둔다.
+    const NB_CSV_URL = '';
+    let nbLoadedAt = 0;
+
+    async function fetchNotebookData(manual) {
+        const body = document.getElementById('nbBody');
+        if (!body) return;
+        if (!NB_CSV_URL) {
+            body.innerHTML = '<div class="lib-empty">아직 시트와 연결되지 않았습니다.<br>관리 시트의 \'앱표시\' 탭을 웹에 게시하면 여기에 바로 나타납니다.</div>';
+            return;
+        }
+        if (!manual && Date.now() - nbLoadedAt < 60000 && body.dataset.ok) return;
+        if (manual) body.innerHTML = '<div class="lib-empty">불러오는 중… ⏳</div>';
+        try {
+            const res = await fetch(`${NB_CSV_URL}${NB_CSV_URL.includes('?') ? '&' : '?'}t=${Date.now()}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const rows = parseCsvFull(await res.text()).map(r => r.map(c => (c || '').trim()));
+            nbLoadedAt = Date.now();
+            body.dataset.ok = '1';
+            renderNotebookTab(rows.slice(1).filter(r => r[0]));
+        } catch (e) {
+            console.warn('노트북 대여 현황 불러오기 실패:', e.message);
+            body.innerHTML = '<div class="lib-empty">대여 현황을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</div>';
+        }
+    }
+
+    function renderNotebookTab(rows) {
+        const today = toIsoDate(new Date());
+        const md = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[2]}/${+m[3]}(${WEEKDAY_NAMES[new Date(+m[1], +m[2] - 1, +m[3]).getDay()]})` : (iso || '-'); };
+        const dayDiff = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return null; const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - t) / 86400000); };
+        const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const items = rows.map(r => ({ id: r[0], who: r[1], cls: r[2], from: r[3], due: r[4], d: dayDiff(r[4]) }));
+        const late = items.filter(x => x.d !== null && x.d < 0).length;
+        const dueToday = items.filter(x => x.d === 0).length;
+        let html = `<div class="nb-stats">
+            <div class="nb-stat"><b>${items.length}</b><span>대여 중</span></div>
+            <div class="nb-stat warn"><b>${late}</b><span>연체</span></div>
+            <div class="nb-stat today"><b>${dueToday}</b><span>오늘 반납</span></div></div>`;
+        if (!items.length) {
+            html += '<div class="lib-empty">지금 대여 중인 노트북이 없습니다. 👍</div>';
+        } else {
+            html += '<div class="nb-list">' + items.map(x => {
+                const cls = x.d === null ? '' : x.d < 0 ? 'late' : x.d === 0 ? 'today' : '';
+                const left = x.d === null ? '' : x.d < 0 ? `${-x.d}일 지남` : x.d === 0 ? '오늘 반납' : `${x.d}일 남음`;
+                return `<div class="nb-item ${cls}">
+                    <div class="nb-id">${esc(x.id)}</div>
+                    <div class="nb-who">${esc(x.who || '-')}${x.cls ? ` · ${esc(x.cls)}` : ''}<small>${md(x.from)} 대여</small></div>
+                    <div class="nb-due">${md(x.due)}<small>${left}</small></div>
+                </div>`;
+            }).join('') + '</div>';
+        }
+        html += `<div style="font-size:11px; color:var(--gray-400); text-align:right; margin-top:8px;">${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 기준 · 오늘 ${md(today)}</div>`;
+        document.getElementById('nbBody').innerHTML = html;
+    }
+
     // ===== 🚪 특별실·장소 사용 예약 (구글 시트 입력 → 앱에서 정규 수업과 함께 보기) =====
     const ROOM_SHEET_ID = '1N9_imxWm46VMlyN_IpJkik_FPxNO1XKycOGmlWUlMxc';
     const ROOM_DEFAULT_SLOTS = ['아침 (08:00~08:20)', '1교시', '2교시', '3교시', '4교시', '점심', '5교시', '6교시', '7교시', '방과후 (16:00~18:00)', '야간 (18:00~)'];
     // 시간표 칸에 적힌 장소 약칭 → 시트의 장소 이름
-    const ROOM_TIMETABLE_ALIAS = { '설렘': '설렘온', '카페': '학습카페', '교과1': '교과교실1', '교과2': '교과교실2' };
+    const ROOM_TIMETABLE_ALIAS = { '설렘': '설렘온', '카페': '학습카페', '교과1': '교과교실1', '교과2': '교과교실2', '신A': '신나는AI', '신B': '신나는AI' };
     let roomData = null;        // { rooms: [], slots: [], list: [{ iso, start, end, room, who, target, purpose }] }
     let roomWeekOffset = 0;
     let roomSelectedIso = null;
