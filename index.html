@@ -1838,7 +1838,7 @@
     .acc-cell.sel { box-shadow: inset 0 0 0 2px #047857; }
     .acc-d { font-size: 12px; font-weight: 800; color: var(--gray-700); padding-left: 2px; }
     .acc-cell.sun .acc-d, .acc-cell.hol .acc-d { color: #dc2626; } .acc-cell.sat .acc-d { color: #2563eb; }
-    .acc-ev { font-size: 10.5px; line-height: 1.3; border-radius: 4px; padding: 1px 3px; background: var(--gray-100); color: var(--gray-700); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acc-ev { font-size: 10.5px; line-height: 1.3; border-radius: 4px; padding: 1px 3px; background: var(--gray-100); color: var(--gray-700); word-break: keep-all; overflow-wrap: anywhere; }
     .acc-ev.exam { background: #fee2e2; color: #991b1b; font-weight: 700; }
     .acc-ev.swap { background: #fef3c7; color: #92400e; font-weight: 800; }
     .acc-ev.holi { background: #fef2f2; color: #dc2626; font-weight: 700; }
@@ -14067,8 +14067,8 @@ window.ACADEMIC_CALENDARS = {
                     g += `<div class="${cls}" onclick="acSel='${iso}'; acWeek=null; ${other ? `acMonth='${iso.slice(0, 7)}'; ` : ''}renderAcademicTab();">
                         <div class="acc-d">${dt.getDate()}</div>
                         ${other ? '' : acSubBadge(iso)}
-                        ${other ? '' : items.slice(0, 3).map(x => `<div class="acc-ev ${x.c}">${esc(x.t)}</div>`).join('') + (items.length > 3 ? `<div class="acc-more">+${items.length - 3}</div>` : '')
-                            + acMemoLines(iso).slice(0, 2).map(t => `<div class="acc-ev memo">${esc(t)}</div>`).join('') + (acMemoLines(iso).length > 2 ? `<div class="acc-more">✏️+${acMemoLines(iso).length - 2}</div>` : '')}
+                        ${other ? '' : items.map(x => `<div class="acc-ev ${x.c}">${esc(x.t)}</div>`).join('')
+                            + acMemoLines(iso).map(t => `<div class="acc-ev memo">${esc(t)}</div>`).join('')}
                     </div>`;
                 }
                 g += '</div>';
