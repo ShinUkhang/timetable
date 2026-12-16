@@ -1848,6 +1848,17 @@
     .acc-wk { background: #ecfdf5; color: #047857; font-size: 10px; font-weight: 900; line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; text-align: center; }
     .acc-wk span { font-size: 11px; margin-top: 2px; }
     .acc-wk:hover, .acc-wk.on { background: #047857; color: white; }
+    main:has(#tab-academic.active) { max-width: 1280px; }
+    .acc-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
+    .acc-main { min-width: 0; }
+    .acc-side { position: sticky; top: 170px; max-height: calc(100vh - 250px); overflow-y: auto; background: white; border: 1.5px solid #065f46; border-radius: 12px; padding: 10px 12px; }
+    .acc-side-head { font-size: 14px; color: var(--gray-700); padding-bottom: 6px; margin-bottom: 4px; border-bottom: 2px solid #065f46; }
+    .acc-side-head b { font-size: 17px; color: #065f46; }
+    .acc-side .ac-day { border: none; padding: 0; background: transparent; }
+    .acc-side .ac-date { display: none; }
+    .acc-side-empty { font-size: 12.5px; color: var(--gray-500); padding: 8px 2px; line-height: 1.6; }
+    .acc-side-btn { margin-top: 10px; width: 100%; border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857; font-weight: 800; font-size: 12.5px; border-radius: 8px; padding: 7px; cursor: pointer; }
+    @media (max-width: 1000px) { .acc-wrap { grid-template-columns: 1fr; } .acc-side { position: static; max-height: none; } }
     .acw { margin-top: 12px; scroll-margin-top: 120px; }
     .acw-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
     .acw-title { font-size: 15px; font-weight: 900; color: #065f46; }
@@ -13841,6 +13852,18 @@ window.ACADEMIC_CALENDARS = {
         renderAcademicTab();
         setTimeout(() => document.getElementById('acWeekView')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     }
+    // 주간 교육활동 계획(주간일정) 불러오기 + 날짜별 찾기
+    function acEnsurePlans() {
+        if (weekPlans === null && !acWkLoading && typeof fetchWeekPlan === 'function') {
+            acWkLoading = true;
+            fetchWeekPlan().finally(() => { acWkLoading = false; if (document.getElementById('tab-academic')?.classList.contains('active')) acRefreshViews(); });
+        }
+    }
+    function acPlanDay(iso) {
+        acEnsurePlans();
+        const plan = (weekPlans || []).find(p => p.days.some(d => d.iso === iso));
+        return plan ? { plan, pd: plan.days.find(d => d.iso === iso) } : null;
+    }
     function acShiftWeek(n) { const d = ccfDateFromIso(acWeek); d.setDate(d.getDate() + 7 * n); acOpenWeek(toIsoDate(d)); }
     // 한 주(일~토) 위클리: 학사일정 + 주간 교육활동 계획(있으면)
     function acWeekHtml(sunIso, byDate, dayInfo) {
@@ -14073,11 +14096,22 @@ window.ACADEMIC_CALENDARS = {
                 }
                 g += '</div>';
                 const wkStarts = Array.from({ length: 6 }, (_, w) => { const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7); return toIsoDate(d); });
-                const detail = acWeek && wkStarts.includes(acWeek) ? acWeekHtml(acWeek, byDate)
-                    : acSel && acSel.startsWith(acMonth)
-                    ? `<div class="ac-list" style="margin-top:10px;">${dayRow(acSel)}</div>`
-                    : '<div class="acc-hint">날짜를 누르면 그날 일정을, 왼쪽 <b>주간 ▸</b>을 누르면 그 주 위클리(주간계획 포함)를 볼 수 있어요.</div>';
-                html = head + g + detail + `<div class="ac-hrs-card"><div class="ac-hrs-title">🧩 자율·동아리 시간 (${m}월)</div>${acHoursTable(acMonth)}</div>`;
+                const weekHtml = acWeek && wkStarts.includes(acWeek) ? acWeekHtml(acWeek, byDate) : '';
+                let side;
+                if (acSel && acSel.startsWith(acMonth)) {
+                    const sd = ccfDateFromIso(acSel), pp = acPlanDay(acSel);
+                    const me = wkMyName(), rep = pp ? wkRepeatedSet(pp.plan) : null;
+                    const planHtml = pp && (pp.pd.student.length || pp.pd.teacher.length)
+                        ? `${pp.pd.student.length ? `<div class="acwd-sec stu">🎒 학생 활동</div>${wkList(pp.pd.student, rep, me)}` : ''}${pp.pd.teacher.length ? `<div class="acwd-sec tch">👩‍🏫 교사 활동</div>${wkList(pp.pd.teacher, rep, me)}` : ''}`
+                        : `<div class="acc-side-empty">${acWkLoading ? '주간계획 불러오는 중… ⏳' : '이 날의 주간 교육활동 계획은 아직 없습니다.'}</div>`;
+                    const sunIso = toIsoDate(new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() - sd.getDay()));
+                    side = `<div class="acc-side-head"><b>${sd.getMonth() + 1}월 ${sd.getDate()}일</b> ${WEEKDAY_NAMES[sd.getDay()]}요일${acSel === todayIso ? ' <span class="wk-today-tag">오늘</span>' : ''}</div>
+                        ${acPeriodStrip(acSel)}
+                        <div class="acwd-sec">📆 학사일정 · 메모</div><div class="ac-list">${dayRow(acSel)}</div>
+                        <div class="acwd-sec" style="margin-top:10px;">📋 주간 교육활동 계획</div>${planHtml}
+                        <button class="acc-side-btn" onclick="acOpenWeek('${sunIso}')">이 주 위클리로 보기 ▸</button>`;
+                } else side = '<div class="acc-side-empty">날짜를 누르면 여기에 그날의 학사일정·주간계획이 나옵니다.<br>왼쪽 <b>주간 ▸</b>을 누르면 그 주 위클리를 볼 수 있어요.</div>';
+                html = head + `<div class="acc-wrap"><div class="acc-main">${g}</div><aside class="acc-side" id="acSide">${side}</aside></div>` + weekHtml + `<div class="ac-hrs-card"><div class="ac-hrs-title">🧩 자율·동아리 시간 (${m}월)</div>${acHoursTable(acMonth)}</div>`;
             } else {
                 html = head + (isos.length ? `<div class="ac-list">${isos.map(dayRow).join('')}</div>` : '<div class="lib-empty">이 달에는 일정이 없습니다.</div>') + `<div class="ac-hrs-card"><div class="ac-hrs-title">🧩 자율·동아리 시간 (${m}월)</div>${acHoursTable(acMonth)}</div>`;
             }
