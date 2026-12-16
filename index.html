@@ -2633,6 +2633,9 @@
             <button id="seatToggleListBtn" class="seat-view-btn" onclick="setSeatViewMode('list')">
                 <span>📋</span> 가나다순 연락처 목록
             </button>
+            <button class="seat-view-btn" onclick="printStaffSheet()" title="1쪽: 자리표 · 2쪽: 가나다순 전화번호 + 담임교실">
+                <span>🖨️</span> A4 가로 출력
+            </button>
         </div>
 
         <!-- 1. 좌석배치표 뷰 영역 -->
@@ -11979,7 +11982,6 @@ window.ACADEMIC_CALENDARS = {
         { name: "강주혁", ext: "364", loc: "본관 2교무실 (1학년)", hrClass: "1학년 의반", hrExt: "415" },
         { name: "윤의국", ext: "369", loc: "본관 2교무실 (1학년)", hrClass: "1학년 지반", hrExt: "425" },
         { name: "서영미", ext: "332", loc: "본관 2교무실 (1학년)", hrClass: "-", hrExt: "-" },
-        { name: "홍선희", ext: "335", loc: "본관 2교무실 (ai코디)", hrClass: "-", hrExt: "-" },
 
         // 교육연구부 / 교무혁신부 / 진로 / 창의 / 안전 (본관교무실 1)
         { name: "백수정", ext: "363", loc: "본관 1교무실 (연구)", hrClass: "-", hrExt: "-" },
@@ -13894,7 +13896,7 @@ window.ACADEMIC_CALENDARS = {
             const list = (arr, cls, title) => arr.length ? `<div class="acwd-sec ${cls}">${title}</div>${wkList(arr, rep, me)}` : '';
             const col = `<div class="acwd-col${iso === todayIso ? ' today' : ''}${info.hol || tag === '수업 없음' ? ' off' : ''}${weekend ? ' we' : ''}">
                 <div class="acwd-head"><span class="acwd-dow${wd === 6 ? ' sat' : wd === 0 || info.hol ? ' sun' : ''}">${WEEKDAY_NAMES[wd]}</span><span class="acwd-date">${md(dt)}</span>${iso === todayIso ? '<span class="wk-today-tag">오늘</span>' : ''}</div>
-                ${acPeriodStrip(iso)}
+                ${acSubBadge(iso, "acc-sub")}
                 ${tag ? `<div class="acwd-tag">${tag}</div>` : ''}
                 <div class="acwd-evs">${pills.join('') || ''}</div>
                 ${acMemoBox(iso, 'acwd-memo')}
@@ -14106,7 +14108,7 @@ window.ACADEMIC_CALENDARS = {
                         : `<div class="acc-side-empty">${acWkLoading ? '주간계획 불러오는 중… ⏳' : '이 날의 주간 교육활동 계획은 아직 없습니다.'}</div>`;
                     const sunIso = toIsoDate(new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() - sd.getDay()));
                     side = `<div class="acc-side-head"><b>${sd.getMonth() + 1}월 ${sd.getDate()}일</b> ${WEEKDAY_NAMES[sd.getDay()]}요일${acSel === todayIso ? ' <span class="wk-today-tag">오늘</span>' : ''}</div>
-                        ${acPeriodStrip(acSel)}
+                        
                         <div class="acwd-sec">📆 학사일정 · 메모</div><div class="ac-list">${dayRow(acSel)}</div>
                         <div class="acwd-sec" style="margin-top:10px;">📋 주간 교육활동 계획</div>${planHtml}
                         <button class="acc-side-btn" onclick="acOpenWeek('${sunIso}')">이 주 위클리로 보기 ▸</button>`;
@@ -15039,7 +15041,7 @@ ${body}
             const list = (arr, c, title) => arr.length ? `<div class="acwd-sec ${c}">${title}</div>${wkList(arr, rep, me)}` : '';
             return `<div class="acwd-col${cls}${d.iso < today ? ' past' : ''}">
                 <div class="acwd-head"><span class="acwd-dow${dowCls}">${d.dow}</span><span class="acwd-date">${d.m}/${d.d}</span>${d.iso === today ? '<span class="wk-today-tag">오늘</span>' : ''}</div>
-                ${acPeriodStrip(d.iso)}
+                ${acSubBadge(d.iso, "acc-sub")}
                 ${list(d.student, 'stu', '🎒 학생 활동')}${list(d.teacher, 'tch', '👩‍🏫 교사 활동')}
                 ${!d.student.length && !d.teacher.length ? '<div class="acwd-tag">일정 없음</div>' : ''}
                 ${acMemoBox(d.iso, 'acwd-memo')}
@@ -15612,7 +15614,7 @@ ${body}
                         ],
                         [
                             { name: "서영미", ext: "332" },
-                            { name: "홍선희", ext: "335", role: "ai코디(월·수)", roleColor: "#0284c7" }
+                            { empty: true, label: "빈 책상" }
                         ],
                         [
                             { empty: true, label: "빈 책상" },
@@ -15906,6 +15908,65 @@ ${body}
         ]}
     ];
 
+    // 🖨️ 교직원 자리표·전화번호 A4 가로 출력 (1쪽 자리표, 2쪽 가나다순 연락처 + 담임교실)
+    function printStaffSheet() {
+        const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const now = new Date(), stamp = `${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}`;
+        const strip = t => t.replace(/^[^\p{L}\p{N}]+\s*/u, '');
+        // 1쪽: 자리표
+        const desk = c => c.empty ? `<div class="dk empty">${esc(c.label || '')}</div>`
+            : `<div class="dk"><div class="nm">${c.role ? `<i style="background:${c.roleColor || '#ca8a04'}">${esc(c.role)}</i>` : ''}${esc(c.name)}</div><div class="ex">${esc(c.ext)}${c.hrClass ? `<span class="hr"> · ${esc(c.hrClass)} ${esc(c.hrExt || '')}</span>` : ''}</div></div>`;
+        const page1 = seatLayoutSections.map(sec => `<div class="sec"><div class="st">${esc(strip(sec.title))}</div>
+            ${sec.columns.map(col => `<div class="col"><div class="ch">${esc(col.header)}</div>${col.rows.map(r => `<div class="row">${r.map(desk).join('')}</div>`).join('')}</div>`).join('')}</div>`).join('');
+        // 2쪽: 가나다순 연락처
+        const list = phoneData.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+        const nCol = 4, per = Math.ceil(list.length / nCol);
+        const tbl = arr => `<table class="pl"><tr><th>이름</th><th>위치</th><th>내선</th><th>담임교실</th></tr>${arr.map(x => `<tr><td class="n">${esc(x.name)}</td><td class="l">${esc(x.loc === '-' ? '' : x.loc)}</td><td class="e">${esc(x.ext)}</td><td class="h">${x.hrClass !== '-' ? `${esc(x.hrClass)} ${esc(x.hrExt)}` : ''}</td></tr>`).join('')}</table>`;
+        const page2 = Array.from({ length: nCol }, (_, i) => tbl(list.slice(i * per, (i + 1) * per))).join('');
+        const hr = homeroomClassList.map(g => `<table class="hrt"><tr><th colspan="3">${esc(g.grade)} 담임교실</th></tr>${g.list.map(x => `<tr><td>${esc(x.class)}</td><td>${esc(x.teacher)}</td><td class="e">${esc(x.ext)}</td></tr>`).join('')}</table>`).join('');
+        const head = t => `<header><h1>${t}</h1><div class="meta">배화여자고등학교 · 외부에서 걸 때: 02-724-0 + 내선 3자리 · ${stamp} 출력</div></header>`;
+        const html = `<!doctype html><html><head><meta charset="utf-8"><title>교직원 자리표·전화번호</title><style>
+@page { size: A4 landscape; margin: 7mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; color: #1f2937; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 283mm; height: 195mm; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #1e3a8a; padding-bottom: 1.5mm; margin-bottom: 2.5mm; }
+h1 { margin: 0; font-size: 17pt; color: #1e3a8a; } .meta { font-size: 8.5pt; color: #6b7280; }
+.seats { column-count: 5; column-gap: 2.5mm; column-fill: balance; }
+.sec { margin-bottom: 2mm; }
+.st { break-after: avoid; font-size: 10pt; font-weight: 900; color: white; background: #1e3a8a; padding: .8mm 2mm; border-radius: 1mm; margin-bottom: 1mm; }
+.col { break-inside: avoid; border: 1px solid #cbd5e1; border-radius: 1mm; padding: 1mm; margin-bottom: 1.2mm; }
+.ch { font-size: 8.5pt; font-weight: 800; color: #1e3a8a; margin-bottom: .6mm; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: .8mm; margin-bottom: .8mm; }
+.dk { border: 1px solid #94a3b8; border-radius: .8mm; padding: .7mm 1.1mm; }
+.dk.empty { border-style: dashed; color: #cbd5e1; font-size: 6.5pt; }
+.nm { font-size: 10pt; font-weight: 800; } .nm i { font-style: normal; color: white; font-size: 6pt; padding: 0 .8mm; border-radius: .6mm; margin-right: .8mm; vertical-align: 1px; }
+.ex { font-size: 10pt; font-weight: 900; color: #1d4ed8; } .hr { font-size: 7.5pt; font-weight: 600; color: #475569; }
+.lists { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; align-items: start; }
+.pl { width: 100%; border-collapse: collapse; font-size: 7.6pt; }
+.pl th { background: #1e3a8a; color: white; padding: .7mm; font-size: 7pt; }
+.pl td { border-bottom: 1px solid #e5e7eb; padding: .55mm .8mm; }
+.pl tr:nth-child(odd) td { background: #f8fafc; }
+.pl .n { font-weight: 800; white-space: nowrap; } .pl .l { color: #64748b; font-size: 6.5pt; } .pl .e { font-weight: 900; color: #1d4ed8; text-align: center; } .pl .h { font-size: 6.5pt; white-space: nowrap; }
+.hrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 3mm; }
+.hrt { width: 100%; border-collapse: collapse; font-size: 8pt; text-align: center; }
+.hrt th { background: #e0e7ff; color: #1e3a8a; padding: .7mm; } .hrt td { border: 1px solid #cbd5e1; padding: .5mm; } .hrt .e { font-weight: 900; color: #1d4ed8; }
+</style></head><body>
+<section class="page">${head('교직원 자리표')}<div class="seats">${page1}</div></section>
+<section class="page">${head('교직원 전화번호 (가나다순)')}<div class="lists">${page2}</div><div class="hrs">${hr}</div></section>
+</body></html>`;
+        let frame = document.getElementById('staffPrintFrame');
+        if (frame) frame.remove();
+        frame = document.createElement('iframe');
+        frame.id = 'staffPrintFrame';
+        frame.style.cssText = 'position:fixed; right:0; bottom:0; width:0; height:0; border:0;';
+        document.body.appendChild(frame);
+        const doc = frame.contentWindow.document;
+        doc.open(); doc.write(html); doc.close();
+        if (!window.__noPrint) setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); }, 300);
+    }
+
     // 뷰 전환: 좌석배치도 ↔ 연락처 목록
     function setSeatViewMode(mode) {
         currentSeatViewMode = mode;
@@ -16000,16 +16061,6 @@ ${body}
     function getSeatTeacherStatus(name, day, period) {
         // 비교과, 교장/교감, 행정실 등 시간표에 없는 교직원
         if (!teachers.includes(name)) {
-            // 홍선희 선생님은 월, 수만 출근
-            if (name === '홍선희') {
-                const isWorkDay = (day === '월' || day === '수');
-                return {
-                    isAtDesk: isWorkDay,
-                    statusText: isWorkDay ? "출근 (월·수 근무)" : "미출근 (월·수만 출근)",
-                    isTeacher: false
-                };
-            }
-
             return {
                 isAtDesk: true,
                 statusText: "상주 (자리있음)",
