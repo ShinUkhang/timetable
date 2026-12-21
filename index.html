@@ -13034,6 +13034,17 @@ window.ACADEMIC_CALENDARS = {
         if (dot) dot.style.display = items.some(el => el.classList.contains('nav-alert')) ? '' : 'none';
     }
 
+    // 지난주 이전 결·보강인지 (이번 주 월요일보다 앞선 날짜) → 개인 시간표에서 숨김
+    function isPastWeekSub(md, now = new Date()) {
+        const m = String(md || '').match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})/);
+        if (!m) return false;
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7);
+        // 시트 날짜에는 연도가 없어서 오늘과 가장 가까운 해로 봄 (12월↔1월)
+        const date = [-1, 0, 1].map(k => new Date(now.getFullYear() + k, m[1] - 1, +m[2]))
+            .sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0];
+        return date < monday;
+    }
+
     // 👤 내 오늘 카드: 지금/다음 수업 + 오늘 1~7교시 (결보강·임장·고정 업무 반영)
     function renderMyToday() {
         const card = document.getElementById('myTodayCard');
@@ -13189,11 +13200,11 @@ window.ACADEMIC_CALENDARS = {
 
                 // 결보강 내역 탐색
                 // 1. 원래 수업 결강/보강된 경우
-                const origSubs = subList.filter(item => item.origTeacher === t && item.origDay === d && item.origPeriod === p);
+                const origSubs = subList.filter(item => item.origTeacher === t && item.origDay === d && item.origPeriod === p && !isPastWeekSub(item.origDate));
                 // 2. 다른 선생님 대신 보강 들어가는 경우
-                const mySubIns = subList.filter(item => item.type === 'substitute' && item.subTeacher === t && item.origDay === d && item.origPeriod === p);
+                const mySubIns = subList.filter(item => item.type === 'substitute' && item.subTeacher === t && item.origDay === d && item.origPeriod === p && !isPastWeekSub(item.origDate));
                 // 3. 맞교환으로 옮겨온 수업인 경우
-                const mySwapIns = subList.filter(item => item.type === 'swap' && item.origTeacher === t && item.newDay === d && item.newPeriod === p);
+                const mySwapIns = subList.filter(item => item.type === 'swap' && item.origTeacher === t && item.newDay === d && item.newPeriod === p && !isPastWeekSub(item.newDate));
 
                 if (origSubs.length > 0) {
                     // 원래 수업 결강/보강 처리
