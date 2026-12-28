@@ -2400,6 +2400,7 @@
 
         <!-- 👤 내 오늘: 지금·다음 수업과 오늘 교시 한눈에 -->
         <div id="bellNoticeBanner" class="bell-notice" style="display:none;" onclick="switchTab('tab-event', document.getElementById('navItemEvent'))"></div>
+        <a id="bokmuBanner" href="bokmu.html" style="display:none; order:-4; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; padding:11px 14px; border-radius:12px; background:#eff6ff; border:1.5px solid #60a5fa; color:#1e3a8a; font-size:14px; font-weight:800; text-decoration:none;"><span>📝 겨울방학 복무 상신 <span style="color:#b91c1c;">12/30(수)까지</span></span><span style="white-space:nowrap;">열기 ›</span></a>
         <div id="myTodayCard" class="mt-card" style="display:none;"></div>
 
         <!-- 🔥 오늘 결·보강 실시간 알림 배너 (오늘 결보강 내역이 있으면 최상단 자동 노출) -->
@@ -3117,6 +3118,10 @@
     <button class="nav-item nav-secondary" onclick="switchTab('tab-group', this)">
         <span class="nav-icon">👥</span>
         <span class="nav-label">공강·전체</span>
+    </button>
+    <button id="navItemBokmu" class="nav-item nav-secondary" onclick="location.href='bokmu.html'" style="display:none;">
+        <span class="nav-icon">📝</span>
+        <span class="nav-label">복무상신</span>
     </button>
     <button id="navMoreBtn" class="nav-item nav-more-btn" onclick="openNavMore()">
         <span class="nav-dot" id="navMoreDot" style="display:none;"></span>
@@ -13057,6 +13062,13 @@ window.ACADEMIC_CALENDARS = {
         try { renderTodayAutoSubBanner(); } catch (e) {}
         updateSavedTeacherUI();
     }
+
+    // 겨울방학 복무 상신: 배너는 기안 마감(12/30)까지, 메뉴는 방학 끝(1/27)까지
+    (function () {
+        const iso = toIsoDate(new Date());
+        if (iso <= '2026-12-30') document.getElementById('bokmuBanner').style.display = 'flex';
+        if (iso <= '2027-01-27') document.getElementById('navItemBokmu').style.display = '';
+    })();
 
     // ===== 하단 더보기 메뉴 (휴대폰·태블릿에서 숨긴 메뉴 모음) =====
     function visibleSecondaryNavItems() {
