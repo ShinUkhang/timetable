@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#2b6cb0">
+<meta name="theme-color" content="#f6f8fc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="배화 시간표">
@@ -2364,6 +2364,195 @@
         #substituteListArea > * { break-inside: avoid; }
     }
     .proctor-table tr.proctor-prog-row td{background:transparent;border:none;text-align:left;font-size:11.5px;font-weight:700;color:var(--gray-600);padding:6px 2px 1px;cursor:default;}
+
+    /* 공통 화면과 시간표 */
+    :root {
+        --primary: #2853a5;
+        --primary-dark: #182b50;
+        --primary-light: #edf3ff;
+        --primary-border: #d4e0f8;
+        --gray-400: #687993;
+        --gray-500: #667690;
+        --gray-600: #53657f;
+        --gray-800: #243550;
+        --card-radius: 18px;
+        --canvas: #f6f8fc;
+        --navy: #172844;
+        --gold: #f7cd72;
+        --card-shadow: 0 1px 2px #182b5008, 0 8px 24px #182b500a;
+        --schedule-banner: radial-gradient(ellipse at top right, #3563a6 0, transparent 70%), linear-gradient(110deg, #192c50, #233e6e);
+    }
+    body {
+        background: linear-gradient(#edf2fa, transparent 340px) no-repeat var(--canvas);
+    }
+    .app-header {
+        min-height: 62px;
+        gap: 8px;
+        padding-inline: clamp(12px, 2.4vw, 32px);
+        background: #fff;
+        border-color: #dfe6f1;
+        box-shadow: 0 2px 10px #182b5006;
+    }
+    .app-title-box { gap: 10px; min-width: 0; }
+    .app-title-cat {
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        border: 1px solid #eed493;
+        box-shadow: none;
+    }
+    .app-title-text {
+        font-size: clamp(16px, 2.4vw, 20px);
+        font-weight: 800;
+        line-height: 1.2;
+    }
+    .today-badge {
+        padding: 6px 10px;
+        background: #f4f7fd;
+        border-radius: 10px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+    .m-card, .duty-summary-card, .sub-card {
+        border-color: #dfe6f1;
+        box-shadow: var(--card-shadow);
+    }
+    .m-card-title, .duty-date-title {
+        gap: 8px;
+        letter-spacing: -0.035em;
+    }
+    .m-select, .m-input {
+        border: 1px solid #cbd7e9;
+        border-radius: 12px;
+        color: var(--primary-dark);
+        background-color: #f7f9fd;
+    }
+    .m-btn-outline {
+        border: 1px solid var(--primary-border);
+        background: var(--primary-light);
+    }
+    .layout-first .m-card-title { flex-wrap: wrap; }
+    .layout-first .m-btn { min-height: 36px; }
+    .duty-nav-btn-group { flex-wrap: wrap; }
+    .duty-nav-btn { min-height: 32px; border-color: #dbe4f1; border-radius: 8px; }
+    .duty-day-chips { background: #f1f5fc; border-radius: 12px; }
+    .duty-day-btn.active { box-shadow: 0 2px 6px #2853a52e; }
+    .duty-box { border-radius: 12px; }
+
+    .layout-main.m-card {
+        padding: clamp(10px, 1.5vw, 20px);
+        min-width: 0;
+    }
+    .t-card-title {
+        margin-bottom: 12px;
+        padding: 14px 14px 14px 18px;
+        border-radius: 13px;
+        background: linear-gradient(var(--gold), var(--gold)) 0 center / 4px 100% no-repeat, var(--schedule-banner);
+        color: #fff;
+        font-size: clamp(16px, 2vw, 20px);
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        overflow-wrap: anywhere;
+    }
+    .t-card-title:empty { display: none; }
+    .t-table-wrapper {
+        overflow: auto;
+        border-color: #dbe4f1;
+        border-radius: 13px;
+        box-shadow: none;
+    }
+    .t-table th, .t-table td {
+        border-color: #e1e8f2;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+    .t-table tr:first-child > * { border-top: 0; }
+    .t-table tr:last-child > * { border-bottom: 0; }
+    .t-table tr > :first-child { border-left: 0; }
+    .t-table tr > :last-child { border-right: 0; }
+    .t-table th { background: #f0f4fb; height: 42px; }
+    .t-table th.period-col, .t-table td.period-col {
+        background-color: #f4f6fb;
+        font-variant-numeric: tabular-nums;
+    }
+    .t-table th.today-col {
+        background-color: #dce8ff !important;
+        box-shadow: inset 0 3px 0 var(--primary);
+    }
+    .t-table th.today-col::after { font-weight: 800; margin-top: 1px; }
+    .t-table td.today-col { background-color: #f1f5fe; }
+    .t-table td.t-cell-class { background-color: #edf4ff; }
+    .t-table td.t-cell-class.today-col { background-color: #e0ebff; }
+    .t-table td.t-cell-class:active { background-color: #cddfff; }
+    .t-table td.t-cell-free { color: var(--gray-500); }
+
+    .mt-card {
+        padding: clamp(14px, 2vw, 22px);
+        background: var(--schedule-banner);
+        box-shadow: 0 8px 20px #182b5022;
+    }
+    .mt-now b { color: #fff; }
+    .mt-cell { border: 1px solid #ffffff25; }
+    .wk-hero, .lib-hero, .room-hero, .nb-hero, .proctor-hero, .sub-hero-banner {
+        border-radius: var(--card-radius);
+        box-shadow: var(--card-shadow);
+    }
+    .wk-hero, .nb-hero, .sub-hero-banner, .wkb-banner { background: var(--schedule-banner); }
+
+    :is(button, a, select, input, summary):focus-visible {
+        outline: 3px solid #5279c7;
+        outline-offset: 3px;
+    }
+    .bottom-nav {
+        background: #fff;
+        border-color: #dfe6f1;
+        box-shadow: 0 -5px 18px #182b5010;
+    }
+    .nav-item { min-height: 48px; border-radius: 12px; font-weight: 650; }
+    .nav-item.active { background: #eaf1ff; color: #244991; font-weight: 800; }
+    @media (max-width: 1199px) {
+        body { padding-bottom: calc(82px + var(--safe-bottom)); }
+        .bottom-nav { gap: 3px; padding-inline: 6px; }
+        .bottom-nav .nav-label { font-size: clamp(9px, 2.7vw, 12px); }
+        .bottom-nav .nav-item:focus-visible { outline-offset: -3px; }
+    }
+    @media (max-width: 767px) {
+        .app-header { min-height: 56px; padding-block: 8px; }
+        .mt-card { padding: 11px 12px; margin-bottom: 10px; }
+        .mt-strip { margin-top: 8px; }
+        .layout-first.m-card { padding: 12px; margin-bottom: 10px; }
+        .layout-first .m-card-title { margin-bottom: 8px; }
+        .t-card-title { padding-block: 10px; margin-bottom: 8px; }
+    }
+    @media (min-width: 1200px) {
+        :root { --side-w: 208px; --header-h: 68px; }
+        .app-header { height: var(--header-h); }
+        .app-title-cat { width: 42px; height: 42px; }
+        .container { padding: 24px 28px 40px; }
+        .bottom-nav {
+            padding: 14px 12px;
+            background: linear-gradient(165deg, #1d3257, var(--navy) 65%);
+            border-color: var(--navy);
+            box-shadow: none;
+        }
+        .nav-item { color: #e0e8f6; }
+        .nav-item:hover { background: #ffffff16; }
+        .nav-item.active {
+            background: #2e4975;
+            color: #fff;
+            box-shadow: inset 3px 0 var(--gold);
+        }
+        .bottom-nav .nav-item:focus-visible { outline-color: var(--gold); outline-offset: -3px; }
+        .bottom-nav .nav-item.nav-alert:not(.active) { color: #b6f3e7; }
+        #tab-my.active, #tab-class.active { grid-template-columns: minmax(270px, 34%) minmax(0, 1fr); }
+        .t-table th { height: 48px; }
+        .t-card-title { padding: 16px 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .tab-content.active, .modal-backdrop.show, .modal-sheet,
+        .nav-item.nav-alert .nav-icon, .nav-item.nav-alert::before { animation: none; }
+    }
 </style>
 </head>
 <body>
@@ -2462,7 +2651,7 @@
             </div>
         </div>
 
-        <div class="m-card layout-main" style="padding: 10px;">
+        <div class="m-card layout-main">
             <!-- 도서관 담당 김동하 교사 전용 툴바 -->
             <div id="kimDonghaToolbar" style="display:none; margin-bottom: 12px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -2488,7 +2677,7 @@
                 </div>
             </div>
 
-            <div id="myTimetableTitle" style="font-weight:bold; font-size:15px; color:var(--primary-dark); margin: 4px 6px 10px 6px;"></div>
+            <div id="myTimetableTitle" class="t-card-title"></div>
             <div class="t-table-wrapper">
                 <table class="t-table" id="myTimetableTable">
                     <!-- JS 렌더링 -->
@@ -2546,8 +2735,8 @@
             </p>
         </div>
 
-        <div class="m-card layout-main" style="padding: 10px;">
-            <div id="classTimetableTitle" style="font-weight:bold; font-size:15px; color:var(--green); margin: 4px 6px 10px 6px;"></div>
+        <div class="m-card layout-main">
+            <div id="classTimetableTitle" class="t-card-title"></div>
             <div class="t-table-wrapper">
                 <table class="t-table" id="classTimetableTable">
                     <!-- JS 렌더링 -->
